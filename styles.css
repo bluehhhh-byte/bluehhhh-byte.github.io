@@ -94,20 +94,6 @@ img { display: block; max-width: 100%; height: auto; }
 .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; }
 .tags span { padding: 3px 10px; border-radius: 999px; font-size: 0.74rem; color: var(--text-2); border: 1px solid rgba(169, 177, 199, 0.3); }
 
-/* 판본 */
-.ed-badge { position: absolute; right: 6px; bottom: 6px; padding: 2px 7px; border-radius: 999px; font-size: 0.66rem; font-weight: 700; background: rgba(7, 10, 22, 0.78); color: var(--accent-2); border: 1px solid var(--line); }
-.ed-head { margin: 24px 0 10px; font-size: 0.95rem; }
-.eds { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-.ed { display: grid; grid-template-columns: 52px 1fr auto; gap: 12px; align-items: center; padding: 10px; border-radius: 10px; background: rgba(169, 177, 199, 0.07); }
-.ed.is-main { background: var(--accent-soft); box-shadow: inset 0 0 0 1px var(--line); }
-.ed img { width: 52px; border-radius: 4px; }
-.ed-text { min-width: 0; word-break: keep-all; }
-.ed-text b { display: block; font-size: 0.95rem; }
-.ed-text small { display: block; margin-top: 2px; font-size: 0.74rem; color: var(--text-2); }
-.ed-label { display: inline-block; margin-bottom: 3px; font-size: 0.66rem; font-weight: 800; letter-spacing: 0.08em; color: var(--accent); }
-.ed .btn { height: 36px; padding: 0 14px; font-size: 0.85rem; }
-
-
 .foot { padding: 24px 16px 40px; text-align: center; font-size: 0.75rem; color: var(--muted); letter-spacing: 0.1em; }
 @media (prefers-reduced-motion: reduce) { .card, .sheet-panel { transition: none; animation: none; } }
 
