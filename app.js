@@ -6,6 +6,28 @@
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   let current = '전체';
+  let query = '';
+  let activeTag = null;
+  const activeFast = { audio: false, format: null };
+
+  const norm = (s) => (s || '').toString().toLowerCase().replace(/\s+/g, '');
+
+  function matchesBook(b) {
+    if (current !== '전체' && b.genre !== current) return false;
+    if (activeFast.audio && !b.audio) return false;
+    if (activeFast.format === 'novel' && !b.format.includes('소설')) return false;
+    if (activeFast.format === 'script' && !b.format.includes('시나리오')) return false;
+    if (activeTag && !(b.tags && b.tags.includes(activeTag))) return false;
+    if (query) {
+      const nq = norm(query);
+      const text = [b.title, b.subtitle, b.synopsis, b.genre, b.format, ...(b.tags || [])].join(' ');
+      if (!norm(text).includes(nq)) return false;
+    }
+    return true;
+  }
+
+  const isFiltering = () => Boolean(query || activeFast.audio || activeFast.format || activeTag);
+  const shown = () => BOOKS.filter(matchesBook);
 
   // Each reader saves {chapterTitle, pageIndex, totalPages, updatedAt} under its own key on this same origin
   function progress(b) {
@@ -21,7 +43,6 @@
   const banner = (b) => `<span class="banner ${b.format.includes('시나리오') ? 'is-script' : 'is-novel'}">${esc(b.format)}</span>` +
     (b.adult ? '<span class="age19" title="19세 이상">19</span>' : '');
   const meta = (b) => [b.genre, b.format, `${b.chapters}장`, b.audio ? '오디오북' : '', b.year].filter(Boolean).map(esc).join('<i>·</i>');
-  const shown = () => (current === '전체' ? BOOKS : BOOKS.filter((b) => b.genre === current));
 
   function readButtons(b) {
     const pr = progress(b);
@@ -31,14 +52,53 @@
   }
 
   function renderMenu() {
-    $('menu').innerHTML = ['전체', ...GENRES].map((g) =>
-      `<button class="chip ${g === current ? 'on' : ''}" data-genre="${esc(g)}" aria-pressed="${g === current}">${esc(g)}</button>`).join('');
+    const menuEl = $('menu');
+    if (!menuEl) return;
+    menuEl.innerHTML = ['전체', ...GENRES].map((g) =>
+      `<button type="button" class="chip ${g === current ? 'on' : ''}" data-genre="${esc(g)}" aria-pressed="${g === current}">${esc(g)}</button>`).join('');
+  }
+
+  function renderFastFilters() {
+    const fastEl = $('fastFilters');
+    if (!fastEl) return;
+    fastEl.innerHTML = `
+      <button type="button" class="chip ${activeFast.audio ? 'on' : ''}" data-fast="audio" aria-pressed="${activeFast.audio}">오디오북</button>
+      <button type="button" class="chip ${activeFast.format === 'novel' ? 'on' : ''}" data-fast="novel" aria-pressed="${activeFast.format === 'novel'}">소설</button>
+      <button type="button" class="chip ${activeFast.format === 'script' ? 'on' : ''}" data-fast="script" aria-pressed="${activeFast.format === 'script'}">시나리오</button>
+    `;
+  }
+
+  function renderTagFilter() {
+    const wrap = $('tagFilterWrap');
+    if (!wrap) return;
+    if (activeTag) {
+      wrap.innerHTML = `<button type="button" class="chip chip-tag on" data-tag-clear aria-label="${esc(activeTag)} 태그 필터 해제">#${esc(activeTag)} <span class="tag-x" aria-hidden="true">✕</span></button>`;
+      wrap.classList.remove('hidden');
+    } else {
+      wrap.innerHTML = '';
+      wrap.classList.add('hidden');
+    }
+  }
+
+  function updateSearchClearBtn() {
+    const clearBtn = $('searchClear');
+    if (!clearBtn) return;
+    if (query) clearBtn.classList.remove('hidden');
+    else clearBtn.classList.add('hidden');
   }
 
   function renderHero() {
+    const heroEl = $('hero');
+    if (!heroEl) return;
+    if (isFiltering()) {
+      heroEl.innerHTML = '';
+      heroEl.classList.add('hidden');
+      return;
+    }
+    heroEl.classList.remove('hidden');
     const b = shown()[0];
-    if (!b) { $('hero').innerHTML = ''; return; }
-    $('hero').innerHTML = `
+    if (!b) { heroEl.innerHTML = ''; return; }
+    heroEl.innerHTML = `
       <div class="hero-bg" style="background-image:url('${b.cover}')"></div>
       <div class="hero-inner">
         <button class="hero-poster" data-book="${b.id}" aria-label="${esc(b.title)} 정보">
@@ -74,14 +134,39 @@
 
   function renderRows() {
     const list = shown();
+    const rowsEl = $('rows');
+    if (!rowsEl) return;
+
+    if (isFiltering()) {
+      if (list.length === 0) {
+        rowsEl.innerHTML = `
+          <div class="empty-state">
+            <p class="empty-msg">찾는 작품이 없어요</p>
+            <button type="button" class="btn btn-reset" id="resetBtn">초기화</button>
+          </div>`;
+        return;
+      }
+      rowsEl.innerHTML = `
+        <section class="row">
+          <h2>검색 결과</h2>
+          <div class="track">${list.map(card).join('')}</div>
+        </section>`;
+      return;
+    }
+
     const genres = current === '전체' ? GENRES : [current];
-    const done = list.filter((b) => (progress(b) || {}).done).map(card);
-    const rows = [['이어 읽기', continueCards(list)], ...genres.map((g) => [g, list.filter((b) => b.genre === g).map(card)]), ['다 읽은 작품', done]];
-    $('rows').innerHTML = rows.filter(([, c]) => c.length).map(([t, c]) =>
+    const rows = [['이어 읽기', continueCards(list)], ...genres.map((g) => [g, list.filter((b) => b.genre === g).map(card)]), ['다 읽은 작품', list.filter((b) => (progress(b) || {}).done).map(card)]];
+    rowsEl.innerHTML = rows.filter(([, c]) => c.length).map(([t, c]) =>
       `<section class="row"><h2>${esc(t)}</h2><div class="track">${c.join('')}</div></section>`).join('');
   }
 
-  function render() { renderMenu(); renderHero(); renderRows(); }
+  function render() {
+    renderMenu();
+    renderFastFilters();
+    renderTagFilter();
+    renderHero();
+    renderRows();
+  }
 
   function openSheet(id) {
     const b = BOOKS.find((x) => x.id === id);
@@ -99,7 +184,7 @@
         </div>
       </div>
       <p class="sheet-syn">${esc(b.synopsis)}</p>
-      <p class="tags">${b.tags.map((t) => `<span>${esc(t)}</span>`).join('')}</p>
+      <div class="tags">${b.tags.map((t) => `<button type="button" class="tag-btn" data-tag="${esc(t)}">${esc(t)}</button>`).join('')}</div>
       <p class="share"><button class="btn btn-ghost btn-share" data-share="${b.id}">🔗 링크 복사</button><span class="share-msg" role="status" aria-live="polite"></span></p>`;
     $('sheet').classList.remove('hidden');
     document.body.classList.add('noscroll');
@@ -133,15 +218,105 @@
     setTimeout(() => { msg.textContent = ''; }, 2000);
   }
 
+  function resetAll() {
+    query = '';
+    const input = $('searchInput');
+    if (input) input.value = '';
+    updateSearchClearBtn();
+    activeTag = null;
+    activeFast.audio = false;
+    activeFast.format = null;
+    current = '전체';
+    render();
+    window.scrollTo({ top: 0 });
+  }
+
   document.addEventListener('click', (e) => {
-    const t = e.target.closest('[data-book],[data-close],[data-genre],[data-share]');
+    const sh = e.target.closest('[data-share]');
+    if (sh) { copyLink(sh.getAttribute('data-share'), sh); return; }
+    const reset = e.target.closest('#resetBtn');
+    if (reset) {
+      resetAll();
+      return;
+    }
+    const clearSearch = e.target.closest('#searchClear');
+    if (clearSearch) {
+      query = '';
+      const input = $('searchInput');
+      if (input) {
+        input.value = '';
+        input.focus();
+      }
+      updateSearchClearBtn();
+      render();
+      return;
+    }
+    const tagClear = e.target.closest('[data-tag-clear]');
+    if (tagClear) {
+      activeTag = null;
+      render();
+      return;
+    }
+    const tagBtn = e.target.closest('[data-tag]');
+    if (tagBtn) {
+      activeTag = tagBtn.getAttribute('data-tag');
+      closeSheet();
+      render();
+      window.scrollTo({ top: 0 });
+      return;
+    }
+    const fastBtn = e.target.closest('[data-fast]');
+    if (fastBtn) {
+      const type = fastBtn.getAttribute('data-fast');
+      if (type === 'audio') {
+        activeFast.audio = !activeFast.audio;
+      } else if (type === 'novel') {
+        activeFast.format = activeFast.format === 'novel' ? null : 'novel';
+      } else if (type === 'script') {
+        activeFast.format = activeFast.format === 'script' ? null : 'script';
+      }
+      render();
+      return;
+    }
+    const t = e.target.closest('[data-book],[data-close],[data-genre]');
     if (!t) return;
-    if (t.hasAttribute('data-share')) { copyLink(t.getAttribute('data-share'), t); return; }
-    if (t.hasAttribute('data-genre')) { current = t.getAttribute('data-genre'); render(); window.scrollTo({ top: 0 }); }
-    else if (t.hasAttribute('data-close')) closeSheet();
-    else openSheet(t.getAttribute('data-book'));
+    if (t.hasAttribute('data-genre')) {
+      current = t.getAttribute('data-genre');
+      render();
+      window.scrollTo({ top: 0 });
+    } else if (t.hasAttribute('data-close')) {
+      closeSheet();
+    } else {
+      openSheet(t.getAttribute('data-book'));
+    }
   });
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeSheet(); });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      if (!$('sheet').classList.contains('hidden')) {
+        closeSheet();
+      } else if (query || ($('searchInput') && $('searchInput').value)) {
+        query = '';
+        const input = $('searchInput');
+        if (input) {
+          input.value = '';
+          input.focus();
+        }
+        updateSearchClearBtn();
+        render();
+      }
+    }
+  });
+
+  const searchInput = $('searchInput');
+  if (searchInput) {
+    searchInput.addEventListener('input', (e) => {
+      query = e.target.value.trim();
+      updateSearchClearBtn();
+      render();
+    });
+  }
+
   // Coming back from a reader (bfcache) → refresh progress
   window.addEventListener('pageshow', render);
 
