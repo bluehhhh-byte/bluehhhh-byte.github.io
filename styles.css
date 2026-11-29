@@ -325,3 +325,5 @@ img { display: block; max-width: 100%; height: auto; }
 .share-msg { font-size: 0.8rem; color: var(--accent-2); }
 .foot { padding: 24px 16px 40px; text-align: center; font-size: 0.75rem; color: var(--muted); letter-spacing: 0.1em; }
 @media (prefers-reduced-motion: reduce) { .card, .sheet-panel { transition: none; animation: none; } }
+
+.nw { white-space: nowrap; }

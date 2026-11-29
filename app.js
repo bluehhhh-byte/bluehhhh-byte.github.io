@@ -42,7 +42,10 @@
 
   const banner = (b) => `<span class="banner ${b.format.includes('시나리오') ? 'is-script' : 'is-novel'}">${esc(b.format)}</span>` +
     (b.adult ? '<span class="age19" title="19세 이상">19</span>' : '');
-  const meta = (b) => [b.genre, b.format, `${b.chapters}장`, b.audio ? '오디오북' : '', b.year].filter(Boolean).map(esc).join('<i>·</i>');
+  // 읽기·듣기 시간은 tools/build-pages.mjs가 만든 book-stats.js에서 (듣기는 남자 목소리 1.3배 기준)
+  const STATS = window.BOOK_STATS || {};
+  const time = (b) => { const s = STATS[b.id]; return s ? [`읽기 약 ${s.read}분`, s.listen ? `듣기 약 ${s.listen}분` : ''] : []; };
+  const meta = (b) => [b.genre, b.format, `${b.chapters}장`, ...time(b), b.year].filter(Boolean).map((s) => `<span class="nw">${esc(s)}</span>`).join('<i>·</i>');
 
   function readButtons(b) {
     const pr = progress(b);
@@ -211,7 +214,7 @@
   });
 
   async function copyLink(id, btn) {
-    const url = location.origin + location.pathname + '#' + id;
+    const url = location.origin + '/book/' + encodeURIComponent(id) + '.html'; // 미리보기(표지·소개)가 뜨는 주소
     const msg = btn.parentNode.querySelector('.share-msg');
     try { await navigator.clipboard.writeText(url); msg.textContent = '복사했어요'; }
     catch (e) { window.prompt('이 주소를 복사하세요', url); }
