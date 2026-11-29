@@ -10,12 +10,31 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Serif+KR:wght@600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-  <link rel="stylesheet" href="styles.css?v=20261124-elif" />
+  <link rel="stylesheet" href="styles.css?v=20261129-search" />
 </head>
 <body>
   <header class="topbar">
-    <a class="logo" href="./" aria-label="습작들 홈">습작들</a>
-    <nav id="menu" class="chips" aria-label="장르"></nav>
+    <div class="topbar-row">
+      <a class="logo" href="./" aria-label="습작들 홈">습작들</a>
+      <div class="search-box">
+        <svg class="search-icon" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="8.5" cy="8.5" r="5.5"></circle>
+          <line x1="13" y1="13" x2="18" y2="18"></line>
+        </svg>
+        <input type="search" id="searchInput" class="search-input" placeholder="작품·태그·내용 검색" aria-label="작품 검색" autocomplete="off" autocorrect="off" spellcheck="false" />
+        <button type="button" id="searchClear" class="search-clear hidden" aria-label="검색어 지우기">✕</button>
+      </div>
+    </div>
+    <div class="filter-bar" id="filterBar">
+      <nav id="menu" class="chips chips-genre" aria-label="장르"></nav>
+      <span class="chip-sep" aria-hidden="true"></span>
+      <div id="fastFilters" class="chips chips-fast" aria-label="빠른 필터">
+        <button type="button" class="chip" data-fast="audio" aria-pressed="false">오디오북</button>
+        <button type="button" class="chip" data-fast="novel" aria-pressed="false">소설</button>
+        <button type="button" class="chip" data-fast="script" aria-pressed="false">시나리오</button>
+      </div>
+      <div id="tagFilterWrap" class="chips chips-tag hidden"></div>
+    </div>
   </header>
 
   <main>
@@ -31,7 +50,7 @@
   </div>
 
   <!-- bump ?v= on every release (Pages max-age=600) -->
-  <script src="books.js?v=20261124-elif"></script>
-  <script src="app.js?v=20261124-elif"></script>
+  <script src="books.js?v=20261129-search"></script>
+  <script src="app.js?v=20261129-search"></script>
 </body>
 </html>
