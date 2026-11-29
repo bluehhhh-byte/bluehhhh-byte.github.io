@@ -9,10 +9,26 @@
   let query = '';
   let activeTag = null;
   const activeFast = { audio: false, format: null };
+  const HIDE_ADULT_KEY = 'library_hide_adult_v1';
+  let hideAdult = false;
+  try {
+    hideAdult = localStorage.getItem(HIDE_ADULT_KEY) === 'true';
+  } catch (e) {
+    hideAdult = false;
+  }
+
+  function setHideAdult(val) {
+    hideAdult = Boolean(val);
+    try {
+      localStorage.setItem(HIDE_ADULT_KEY, hideAdult ? 'true' : 'false');
+    } catch (e) {}
+    render();
+  }
 
   const norm = (s) => (s || '').toString().toLowerCase().replace(/\s+/g, '');
 
   function matchesBook(b) {
+    if (hideAdult && b.adult) return false;
     if (current !== '전체' && b.genre !== current) return false;
     if (activeFast.audio && !b.audio) return false;
     if (activeFast.format === 'novel' && !b.format.includes('소설')) return false;
@@ -68,6 +84,7 @@
       <button type="button" class="chip ${activeFast.audio ? 'on' : ''}" data-fast="audio" aria-pressed="${activeFast.audio}">오디오북</button>
       <button type="button" class="chip ${activeFast.format === 'novel' ? 'on' : ''}" data-fast="novel" aria-pressed="${activeFast.format === 'novel'}">소설</button>
       <button type="button" class="chip ${activeFast.format === 'script' ? 'on' : ''}" data-fast="script" aria-pressed="${activeFast.format === 'script'}">시나리오</button>
+      <button type="button" class="chip chip-adult ${hideAdult ? 'on' : ''}" id="toggleAdult" aria-pressed="${hideAdult}">19 숨기기</button>
     `;
   }
 
@@ -100,7 +117,7 @@
     }
     heroEl.classList.remove('hidden');
     const b = shown()[0];
-    if (!b) { heroEl.innerHTML = ''; return; }
+    if (!b) { heroEl.innerHTML = ''; heroEl.classList.add('hidden'); return; }
     heroEl.innerHTML = `
       <div class="hero-bg" style="background-image:url('${b.cover}')"></div>
       <div class="hero-inner">
@@ -174,6 +191,25 @@
   function openSheet(id) {
     const b = BOOKS.find((x) => x.id === id);
     if (!b) return;
+
+    if (hideAdult && b.adult) {
+      $('sheetPanel').innerHTML = `
+        <button class="sheet-x" data-close aria-label="닫기">✕</button>
+        <div class="adult-notice">
+          <div class="adult-notice-badge" aria-hidden="true">19</div>
+          <p class="adult-notice-msg" id="sheetTitle">19세 이상 작품이에요. 숨기기를 끄면 볼 수 있어요</p>
+          <div class="adult-notice-actions">
+            <button type="button" class="btn btn-play" id="revealAdultBtn" data-book="${b.id}">보기</button>
+          </div>
+        </div>`;
+      $('sheet').classList.remove('hidden');
+      document.body.classList.add('noscroll');
+      const btn = $('revealAdultBtn');
+      if (btn) btn.focus();
+      if (location.hash !== '#' + id) { history.pushState({ sheet: id }, '', '#' + id); pushed = true; }
+      return;
+    }
+
     $('sheetPanel').innerHTML = `
       <button class="sheet-x" data-close aria-label="닫기">✕</button>
       <div class="sheet-head">
@@ -207,11 +243,13 @@
     if (pushed) { pushed = false; history.back(); }
     else if (location.hash) history.replaceState(null, '', location.pathname + location.search);
   }
-  window.addEventListener('popstate', () => {
+  function handleHash() {
     pushed = false;
     const id = decodeURIComponent(location.hash.slice(1));
     if (id && BOOKS.some((b) => b.id === id)) openSheet(id); else hideSheet();
-  });
+  }
+  window.addEventListener('popstate', handleHash);
+  window.addEventListener('hashchange', handleHash);
 
   async function copyLink(id, btn) {
     const url = location.origin + '/book/' + encodeURIComponent(id) + '.html'; // 미리보기(표지·소개)가 뜨는 주소
@@ -258,6 +296,18 @@
     if (tagClear) {
       activeTag = null;
       render();
+      return;
+    }
+    const adultToggle = e.target.closest('#toggleAdult');
+    if (adultToggle) {
+      setHideAdult(!hideAdult);
+      return;
+    }
+    const rev = e.target.closest('#revealAdultBtn');
+    if (rev) {
+      const bookId = rev.getAttribute('data-book');
+      setHideAdult(false);
+      openSheet(bookId);
       return;
     }
     const tagBtn = e.target.closest('[data-tag]');
