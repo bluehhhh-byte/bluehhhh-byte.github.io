@@ -1,379 +1,201 @@
-/* 습작들 — 넷플릭스식 서재. 장르 메뉴로 나눠 보기. 소리 없음(무음 원칙). 데이터는 books.js */
+/* 습작들 — 차례로 여는 문집. 데이터: books.js(작품) + book-stats.js(읽기·듣기 시간, 첫 문장, 장 제목 — tools/build-pages.mjs가 만듦)
+   무음 원칙: 소리는 리더에서만. 19 작품은 기본으로 숨김 */
 (() => {
   'use strict';
-  const BOOKS = window.BOOKS || [];
-  const GENRES = [...new Set(BOOKS.map((b) => b.genre))];
+  const STATS = window.BOOK_STATS || {};
+  const BOOKS = (window.BOOKS || []).map((b) => {
+    const s = STATS[b.id] || {};
+    return { ...b, first: b.firstLine || s.firstLine || '', chapterTitles: s.chapters || [], read: s.read, listen: s.listen };
+  });
   const $ = (id) => document.getElementById(id);
-  const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  let current = '전체';
-  let query = '';
-  let activeTag = null;
-  const activeFast = { audio: false, format: null };
-  const HIDE_ADULT_KEY = 'library_hide_adult_v1';
-  let hideAdult = false;
-  try {
-    hideAdult = localStorage.getItem(HIDE_ADULT_KEY) === 'true';
-  } catch (e) {
-    hideAdult = false;
-  }
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const store = {
+    get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+  };
 
-  function setHideAdult(val) {
-    hideAdult = Boolean(val);
-    try {
-      localStorage.setItem(HIDE_ADULT_KEY, hideAdult ? 'true' : 'false');
-    } catch (e) {}
-    render();
-  }
-
-  const norm = (s) => (s || '').toString().toLowerCase().replace(/\s+/g, '');
-
-  function matchesBook(b) {
-    if (hideAdult && b.adult) return false;
-    if (current !== '전체' && b.genre !== current) return false;
-    if (activeFast.audio && !b.audio) return false;
-    if (activeFast.format === 'novel' && !b.format.includes('소설')) return false;
-    if (activeFast.format === 'script' && !b.format.includes('시나리오')) return false;
-    if (activeTag && !(b.tags && b.tags.includes(activeTag))) return false;
-    if (query) {
-      const nq = norm(query);
-      const text = [b.title, b.subtitle, b.synopsis, b.genre, b.format, ...(b.tags || [])].join(' ');
-      if (!norm(text).includes(nq)) return false;
-    }
-    return true;
-  }
-
-  const isFiltering = () => Boolean(query || activeFast.audio || activeFast.format || activeTag);
-  const shown = () => BOOKS.filter(matchesBook);
-
-  // Each reader saves {chapterTitle, pageIndex, totalPages, updatedAt} under its own key on this same origin
+  // 리더가 남긴 진도 {chapterTitle, pageIndex, totalPages, updatedAt} — 끝 페이지에 닿으면 finishedAt
   function progress(b) {
     try {
       const p = JSON.parse(localStorage.getItem(b.key) || 'null');
-      // 리더가 마지막 '끝' 페이지에 닿으면 finishedAt을 남긴다. 다시 읽기 시작하면 리더가 지운다
-      if (p && p.finishedAt) return { done: true, pct: 100, where: '다 읽음', at: p.finishedAt };
+      if (p && p.finishedAt) return { done: true, at: p.finishedAt };
       if (!p || !p.totalPages || !(p.pageIndex > 0)) return null;
-      return { pct: Math.min(100, Math.round(((p.pageIndex + 1) / p.totalPages) * 100)), where: p.chapterTitle || '', at: p.updatedAt || 0 };
+      return { pct: Math.min(99, Math.round(((p.pageIndex + 1) / p.totalPages) * 100)), where: p.chapterTitle || '', at: p.updatedAt || 0 };
     } catch (e) { return null; }
   }
 
-  const banner = (b) => `<span class="banner ${b.format.includes('시나리오') ? 'is-script' : 'is-novel'}">${esc(b.format)}</span>` +
-    (b.adult ? '<span class="age19" title="19세 이상">19</span>' : '');
-  // 읽기·듣기 시간은 tools/build-pages.mjs가 만든 book-stats.js에서 (듣기는 남자 목소리 1.3배 기준)
-  const STATS = window.BOOK_STATS || {};
-  const time = (b) => { const s = STATS[b.id]; return s ? [`읽기 약 ${s.read}분`, s.listen ? `듣기 약 ${s.listen}분` : ''] : []; };
-  const meta = (b) => [b.genre, b.format, `${b.chapters}장`, ...time(b), b.year].filter(Boolean).map((s) => `<span class="nw">${esc(s)}</span>`).join('<i>·</i>');
+  let query = '';
+  let fast = { audio: false, format: null };
+  let tag = null;
+  const open = new Set();
+  let showAdult = store.get('library_show_adult_v1') === '1';
 
-  function readButtons(b) {
-    const pr = progress(b);
-    if (pr && pr.done) return `<a class="btn btn-play" href="${b.url}?restart=1">↺ 처음부터 다시</a><span class="hint">다 읽음</span>`;
-    return `<a class="btn btn-play" href="${b.url}">▶ ${pr ? '이어 읽기' : '읽기'}</a>` +
-      (pr ? `<span class="hint">${esc(pr.where)} · ${pr.pct}%</span>` : '');
-  }
-
-  function renderMenu() {
-    const menuEl = $('menu');
-    if (!menuEl) return;
-    menuEl.innerHTML = ['전체', ...GENRES].map((g) =>
-      `<button type="button" class="chip ${g === current ? 'on' : ''}" data-genre="${esc(g)}" aria-pressed="${g === current}">${esc(g)}</button>`).join('');
-  }
-
-  function renderFastFilters() {
-    const fastEl = $('fastFilters');
-    if (!fastEl) return;
-    fastEl.innerHTML = `
-      <button type="button" class="chip ${activeFast.audio ? 'on' : ''}" data-fast="audio" aria-pressed="${activeFast.audio}">오디오북</button>
-      <button type="button" class="chip ${activeFast.format === 'novel' ? 'on' : ''}" data-fast="novel" aria-pressed="${activeFast.format === 'novel'}">소설</button>
-      <button type="button" class="chip ${activeFast.format === 'script' ? 'on' : ''}" data-fast="script" aria-pressed="${activeFast.format === 'script'}">시나리오</button>
-      <button type="button" class="chip chip-adult ${hideAdult ? 'on' : ''}" id="toggleAdult" aria-pressed="${hideAdult}">19 숨기기</button>
-    `;
-  }
-
-  function renderTagFilter() {
-    const wrap = $('tagFilterWrap');
-    if (!wrap) return;
-    if (activeTag) {
-      wrap.innerHTML = `<button type="button" class="chip chip-tag on" data-tag-clear aria-label="${esc(activeTag)} 태그 필터 해제">#${esc(activeTag)} <span class="tag-x" aria-hidden="true">✕</span></button>`;
-      wrap.classList.remove('hidden');
-    } else {
-      wrap.innerHTML = '';
-      wrap.classList.add('hidden');
-    }
-  }
-
-  function updateSearchClearBtn() {
-    const clearBtn = $('searchClear');
-    if (!clearBtn) return;
-    if (query) clearBtn.classList.remove('hidden');
-    else clearBtn.classList.add('hidden');
-  }
-
-  function renderHero() {
-    const heroEl = $('hero');
-    if (!heroEl) return;
-    if (isFiltering()) {
-      heroEl.innerHTML = '';
-      heroEl.classList.add('hidden');
-      return;
-    }
-    heroEl.classList.remove('hidden');
-    const b = shown()[0];
-    if (!b) { heroEl.innerHTML = ''; heroEl.classList.add('hidden'); return; }
-    heroEl.innerHTML = `
-      <div class="hero-bg" style="background-image:url('${b.cover}')"></div>
-      <div class="hero-inner">
-        <button class="hero-poster" data-book="${b.id}" aria-label="${esc(b.title)} 정보">
-          <img src="${b.cover}" alt="" width="600" height="900">${banner(b)}
-        </button>
-        <div class="hero-text">
-          <p class="kicker">${current === '전체' ? '새로 펴냄' : esc(b.genre)}</p>
-          <h1 class="hero-title">${esc(b.title)}</h1>
-          ${b.subtitle ? `<p class="hero-sub">${esc(b.subtitle)}</p>` : ''}
-          <p class="meta">${meta(b)}</p>
-          <p class="hero-syn">${esc(b.synopsis)}</p>
-          <div class="actions">${readButtons(b)}<button class="btn btn-info" data-book="${b.id}">ⓘ 정보</button></div>
-        </div>
-      </div>`;
-  }
-
-  const card = (b) => `
-    <button class="card" data-book="${b.id}" aria-label="${esc(b.title)} — ${esc(b.genre)}, ${esc(b.format)}">
-      <img src="${b.cover}" alt="" loading="lazy" width="600" height="900">
-      ${banner(b)}
-      ${(progress(b) || {}).done ? '<span class="done-badge">다 읽음</span>' : ''}
-    </button>`;
-
-  function continueCards(list) {
-    return list.map((b) => ({ b, pr: progress(b) })).filter((x) => x.pr && !x.pr.done).sort((x, y) => y.pr.at - x.pr.at).map(({ b, pr }) => `
-      <a class="card card-cont" href="${b.url}" aria-label="${esc(b.title)} 이어 읽기, ${pr.pct}%">
-        <img src="${b.cover}" alt="" loading="lazy" width="600" height="900">
-        ${banner(b)}
-        <span class="cont-info"><b>${esc(b.title)}</b>${esc(pr.where)}</span>
-        <span class="bar"><i style="width:${pr.pct}%"></i></span>
-      </a>`);
-  }
-
-  function renderRows() {
-    const list = shown();
-    const rowsEl = $('rows');
-    if (!rowsEl) return;
-
-    if (isFiltering()) {
-      if (list.length === 0) {
-        rowsEl.innerHTML = `
-          <div class="empty-state">
-            <p class="empty-msg">찾는 작품이 없어요</p>
-            <button type="button" class="btn btn-reset" id="resetBtn">초기화</button>
-          </div>`;
-        return;
+  function visible() {
+    const q = query.replace(/\s+/g, '').toLowerCase();
+    return BOOKS.filter((b) => {
+      if (b.adult && !showAdult) return false;
+      if (fast.audio && !b.audio) return false;
+      if (fast.format === 'novel' && b.format !== '단편소설') return false;
+      if (fast.format === 'script' && b.format !== '단편 시나리오') return false;
+      if (tag && !b.tags.includes(tag)) return false;
+      if (q) {
+        const hay = [b.title, b.subtitle, b.first, b.synopsis, b.genre, b.format, ...b.tags, ...b.chapterTitles].join(' ').replace(/\s+/g, '').toLowerCase();
+        if (!hay.includes(q)) return false;
       }
-      rowsEl.innerHTML = `
-        <section class="row">
-          <h2>검색 결과</h2>
-          <div class="track">${list.map(card).join('')}</div>
-        </section>`;
-      return;
-    }
-
-    const genres = current === '전체' ? GENRES : [current];
-    const rows = [['이어 읽기', continueCards(list)], ...genres.map((g) => [g, list.filter((b) => b.genre === g).map(card)]), ['다 읽은 작품', list.filter((b) => (progress(b) || {}).done).map(card)]];
-    rowsEl.innerHTML = rows.filter(([, c]) => c.length).map(([t, c]) =>
-      `<section class="row"><h2>${esc(t)}</h2><div class="track">${c.join('')}</div></section>`).join('');
-  }
-
-  function render() {
-    renderMenu();
-    renderFastFilters();
-    renderTagFilter();
-    renderHero();
-    renderRows();
-  }
-
-  function openSheet(id) {
-    const b = BOOKS.find((x) => x.id === id);
-    if (!b) return;
-
-    if (hideAdult && b.adult) {
-      $('sheetPanel').innerHTML = `
-        <button class="sheet-x" data-close aria-label="닫기">✕</button>
-        <div class="adult-notice">
-          <div class="adult-notice-badge" aria-hidden="true">19</div>
-          <p class="adult-notice-msg" id="sheetTitle">19세 이상 작품이에요. 숨기기를 끄면 볼 수 있어요</p>
-          <div class="adult-notice-actions">
-            <button type="button" class="btn btn-play" id="revealAdultBtn" data-book="${b.id}">보기</button>
-          </div>
-        </div>`;
-      $('sheet').classList.remove('hidden');
-      document.body.classList.add('noscroll');
-      const btn = $('revealAdultBtn');
-      if (btn) btn.focus();
-      if (location.hash !== '#' + id) { history.pushState({ sheet: id }, '', '#' + id); pushed = true; }
-      return;
-    }
-
-    $('sheetPanel').innerHTML = `
-      <button class="sheet-x" data-close aria-label="닫기">✕</button>
-      <div class="sheet-head">
-        <div class="sheet-poster"><img src="${b.cover}" alt="" width="600" height="900">${banner(b)}</div>
-        <div>
-          <p class="kicker">${esc(b.genre)}</p>
-          <h2 id="sheetTitle" class="sheet-title">${esc(b.title)}</h2>
-          ${b.subtitle ? `<p class="hero-sub">${esc(b.subtitle)}</p>` : ''}
-          <p class="meta">${meta(b)}</p>
-          <div class="actions">${readButtons(b)}</div>
-        </div>
-      </div>
-      <p class="sheet-syn">${esc(b.synopsis)}</p>
-      <div class="tags">${b.tags.map((t) => `<button type="button" class="tag-btn" data-tag="${esc(t)}">${esc(t)}</button>`).join('')}</div>
-      <p class="share"><button class="btn btn-ghost btn-share" data-share="${b.id}">🔗 링크 복사</button><span class="share-msg" role="status" aria-live="polite"></span></p>`;
-    $('sheet').classList.remove('hidden');
-    document.body.classList.add('noscroll');
-    $('sheetPanel').querySelector('.sheet-x').focus();
-    // 작품 주소: /#id — 공유하면 그 작품 정보 창이 바로 열린다. 뒤로 가기로 닫힘
-    if (location.hash !== '#' + id) { history.pushState({ sheet: id }, '', '#' + id); pushed = true; }
-  }
-
-  let pushed = false;
-  function hideSheet() {
-    $('sheet').classList.add('hidden');
-    document.body.classList.remove('noscroll');
-  }
-  function closeSheet() {
-    if ($('sheet').classList.contains('hidden')) return;
-    hideSheet();
-    if (pushed) { pushed = false; history.back(); }
-    else if (location.hash) history.replaceState(null, '', location.pathname + location.search);
-  }
-  function handleHash() {
-    pushed = false;
-    const id = decodeURIComponent(location.hash.slice(1));
-    if (id && BOOKS.some((b) => b.id === id)) openSheet(id); else hideSheet();
-  }
-  window.addEventListener('popstate', handleHash);
-  window.addEventListener('hashchange', handleHash);
-
-  async function copyLink(id, btn) {
-    const url = location.origin + '/book/' + encodeURIComponent(id) + '.html'; // 미리보기(표지·소개)가 뜨는 주소
-    const msg = btn.parentNode.querySelector('.share-msg');
-    try { await navigator.clipboard.writeText(url); msg.textContent = '복사했어요'; }
-    catch (e) { window.prompt('이 주소를 복사하세요', url); }
-    setTimeout(() => { msg.textContent = ''; }, 2000);
-  }
-
-  function resetAll() {
-    query = '';
-    const input = $('searchInput');
-    if (input) input.value = '';
-    updateSearchClearBtn();
-    activeTag = null;
-    activeFast.audio = false;
-    activeFast.format = null;
-    current = '전체';
-    render();
-    window.scrollTo({ top: 0 });
-  }
-
-  document.addEventListener('click', (e) => {
-    const sh = e.target.closest('[data-share]');
-    if (sh) { copyLink(sh.getAttribute('data-share'), sh); return; }
-    const reset = e.target.closest('#resetBtn');
-    if (reset) {
-      resetAll();
-      return;
-    }
-    const clearSearch = e.target.closest('#searchClear');
-    if (clearSearch) {
-      query = '';
-      const input = $('searchInput');
-      if (input) {
-        input.value = '';
-        input.focus();
-      }
-      updateSearchClearBtn();
-      render();
-      return;
-    }
-    const tagClear = e.target.closest('[data-tag-clear]');
-    if (tagClear) {
-      activeTag = null;
-      render();
-      return;
-    }
-    const adultToggle = e.target.closest('#toggleAdult');
-    if (adultToggle) {
-      setHideAdult(!hideAdult);
-      return;
-    }
-    const rev = e.target.closest('#revealAdultBtn');
-    if (rev) {
-      const bookId = rev.getAttribute('data-book');
-      setHideAdult(false);
-      openSheet(bookId);
-      return;
-    }
-    const tagBtn = e.target.closest('[data-tag]');
-    if (tagBtn) {
-      activeTag = tagBtn.getAttribute('data-tag');
-      closeSheet();
-      render();
-      window.scrollTo({ top: 0 });
-      return;
-    }
-    const fastBtn = e.target.closest('[data-fast]');
-    if (fastBtn) {
-      const type = fastBtn.getAttribute('data-fast');
-      if (type === 'audio') {
-        activeFast.audio = !activeFast.audio;
-      } else if (type === 'novel') {
-        activeFast.format = activeFast.format === 'novel' ? null : 'novel';
-      } else if (type === 'script') {
-        activeFast.format = activeFast.format === 'script' ? null : 'script';
-      }
-      render();
-      return;
-    }
-    const t = e.target.closest('[data-book],[data-close],[data-genre]');
-    if (!t) return;
-    if (t.hasAttribute('data-genre')) {
-      current = t.getAttribute('data-genre');
-      render();
-      window.scrollTo({ top: 0 });
-    } else if (t.hasAttribute('data-close')) {
-      closeSheet();
-    } else {
-      openSheet(t.getAttribute('data-book'));
-    }
-  });
-
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') {
-      if (!$('sheet').classList.contains('hidden')) {
-        closeSheet();
-      } else if (query || ($('searchInput') && $('searchInput').value)) {
-        query = '';
-        const input = $('searchInput');
-        if (input) {
-          input.value = '';
-          input.focus();
-        }
-        updateSearchClearBtn();
-        render();
-      }
-    }
-  });
-
-  const searchInput = $('searchInput');
-  if (searchInput) {
-    searchInput.addEventListener('input', (e) => {
-      query = e.target.value.trim();
-      updateSearchClearBtn();
-      render();
+      return true;
     });
   }
 
-  // Coming back from a reader (bfcache) → refresh progress
-  window.addEventListener('pageshow', render);
+  function renderResume() {
+    const last = BOOKS.filter((b) => !b.adult || showAdult)
+      .map((b) => ({ b, p: progress(b) })).filter((x) => x.p && !x.p.done)
+      .sort((x, y) => y.p.at - x.p.at)[0];
+    $('resume').innerHTML = last ? `
+      <div class="resume"><span class="mark" aria-hidden="true">❘</span><span>읽던 자리</span><b>「${esc(last.b.title)}」</b>
+      <span>${esc(last.p.where)} · ${last.p.pct}%</span><a href="${last.b.url}">이어 읽기 →</a></div>` : '';
+  }
+
+  function work(b, i) {
+    const isOpen = open.has(b.id);
+    const pr = progress(b);
+    const meta = [b.format, b.genre, `${b.chapters}장`, b.read ? `읽기 ${b.read}분` : '', b.listen ? `듣기 ${b.listen}분` : '']
+      .filter(Boolean).map((m) => `<span>${esc(m)}</span>`).join('') +
+      (b.adult ? '<span class="age" title="19세 이상">19</span>' : '') +
+      (pr && pr.done ? '<span class="done">다 읽음</span>' : '') +
+      (pr && !pr.done ? `<span class="done">${pr.pct}% 읽음</span>` : '');
+    const readHref = pr && pr.done ? b.url + '?restart=1' : b.url;
+    const readText = pr && pr.done ? '처음부터 다시' : pr ? '이어 읽기' : '읽기';
+    return `
+      <li class="work ${isOpen ? 'open' : ''}" id="w-${b.id}">
+        <div class="num" aria-hidden="true">${String(i + 1).padStart(2, '0')}</div>
+        <div>
+          <h3>${esc(b.title)}${b.subtitle ? `<small>${esc(b.subtitle)}</small>` : ''}</h3>
+          ${b.first ? `<p class="first">${esc(b.first)}</p>` : ''}
+          <p class="syn">${esc(b.synopsis)}</p>
+          <p class="meta">${meta}</p>
+          <div class="row-actions">
+            <a class="btn btn-read" href="${readHref}">${readText}</a>
+            <button class="btn btn-more" data-toggle="${b.id}" aria-expanded="${isOpen}" aria-controls="m-${b.id}">${isOpen ? '접기' : '차례 보기'}</button>
+          </div>
+          <div class="more" id="m-${b.id}" ${isOpen ? '' : 'hidden'}>
+            <img src="${b.cover}" alt="「${esc(b.title)}」 표지" width="600" height="900" loading="lazy">
+            <div>
+              <h4>차례</h4>
+              <ol class="chapters">${b.chapterTitles.map((c) => `<li>${esc(c)}</li>`).join('')}</ol>
+              <div class="tags">${b.tags.map((t) => `<button data-tag="${esc(t)}" aria-pressed="${tag === t}">#${esc(t)}</button>`).join('')}</div>
+              <button class="share" data-share="${b.id}">링크 복사</button>
+            </div>
+          </div>
+        </div>
+        <img class="thumb" src="${b.cover}" alt="" width="600" height="900" loading="lazy">
+      </li>`;
+  }
+
+  function render() {
+    renderResume();
+    const list = visible();
+    $('works').innerHTML = list.length ? list.map(work).join('')
+      : '<li class="empty">찾는 작품이 없어요. <button class="share" data-reset>모두 보기</button></li>';
+    $('activeTag').innerHTML = tag ? `<span class="active-tag">#${esc(tag)} 작품만 <button data-untag aria-label="태그 해제">✕</button></span>` : '';
+    const hiddenCount = BOOKS.filter((b) => b.adult).length;
+    $('adultBtn').hidden = !hiddenCount;
+    $('adultBtn').textContent = showAdult ? '19 작품 숨기기' : `19 작품 보기 (+${hiddenCount}편)`;
+    $('adultBtn').setAttribute('aria-pressed', String(showAdult));
+    $('live').textContent = (query || tag || fast.audio || fast.format) ? `작품 ${list.length}편` : '';
+  }
+
+  // 작품 주소 /#id — 그 작품으로 가서 펼친다. 숨긴 19 작품이면 안내
+  function openFromHash() {
+    const id = decodeURIComponent(location.hash.slice(1));
+    const b = BOOKS.find((x) => x.id === id);
+    $('notice').hidden = true;
+    if (!b) return;
+    if (b.adult && !showAdult) {
+      $('notice').hidden = false;
+      $('notice').innerHTML = `「${esc(b.title)}」은 19세 이상 작품이라 숨겨 두었어요. <button class="share" data-show-adult>보기</button>`;
+      return;
+    }
+    query = ''; tag = null; fast = { audio: false, format: null };
+    $('q').value = '';
+    document.querySelectorAll('[data-fast]').forEach((c) => c.setAttribute('aria-pressed', 'false'));
+    open.add(id);
+    render();
+    const el = $('w-' + id);
+    if (el) el.scrollIntoView({ block: 'start' });
+  }
+
+  // 먹색 서재(밤) — 직접 고르면 기억, 안 고르면 기기 설정을 따른다
+  function applyTheme(t) {
+    if (t) document.documentElement.setAttribute('data-theme', t); else document.documentElement.removeAttribute('data-theme');
+    const ink = t ? t === 'ink' : matchMedia('(prefers-color-scheme: dark)').matches;
+    $('themeBtn').textContent = ink ? '종이 서재' : '먹색 서재';
+    $('themeBtn').setAttribute('aria-pressed', String(ink));
+  }
+  applyTheme(store.get('library_theme_v1'));
+  $('themeBtn').addEventListener('click', () => {
+    const next = $('themeBtn').getAttribute('aria-pressed') === 'true' ? 'paper' : 'ink';
+    store.set('library_theme_v1', next);
+    applyTheme(next);
+  });
+
+  $('findBtn').addEventListener('click', () => {
+    const f = $('finder');
+    f.hidden = !f.hidden;
+    $('findBtn').setAttribute('aria-expanded', String(!f.hidden));
+    if (!f.hidden) $('q').focus();
+  });
+  $('q').addEventListener('input', (e) => { query = e.target.value; render(); });
+  $('q').addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.target.value = ''; query = ''; render(); } });
+
+  async function copyLink(id, btn) {
+    const url = location.origin + '/book/' + encodeURIComponent(id) + '.html'; // 카톡 미리보기가 뜨는 주소 → 열면 /#id로 이동
+    try { await navigator.clipboard.writeText(url); btn.textContent = '복사했어요'; setTimeout(() => { btn.textContent = '링크 복사'; }, 1800); }
+    catch (e) { window.prompt('이 주소를 복사하세요', url); }
+  }
+
+  document.addEventListener('click', (e) => {
+    const t = e.target.closest('[data-toggle],[data-tag],[data-untag],[data-fast],[data-share],[data-reset],[data-show-adult]');
+    if (!t) return;
+    if (t.dataset.toggle) {
+      const id = t.dataset.toggle;
+      if (open.has(id)) open.delete(id); else open.add(id);
+      render();
+      const again = document.querySelector(`[data-toggle="${id}"]`);
+      if (again) again.focus();
+    } else if (t.dataset.tag) {
+      tag = t.dataset.tag;
+      render();
+      window.scrollTo({ top: $('works').offsetTop - 80 });
+      const un = document.querySelector('[data-untag]');
+      if (un) un.focus();
+    } else if (t.hasAttribute('data-untag')) {
+      tag = null; render(); $('findBtn').focus();
+    } else if (t.dataset.fast) {
+      const k = t.dataset.fast;
+      if (k === 'audio') fast.audio = !fast.audio; else fast.format = fast.format === k ? null : k;
+      document.querySelectorAll('[data-fast]').forEach((c) =>
+        c.setAttribute('aria-pressed', String(c.dataset.fast === 'audio' ? fast.audio : fast.format === c.dataset.fast)));
+      render();
+      t.focus();
+    } else if (t.dataset.share) {
+      copyLink(t.dataset.share, t);
+    } else if (t.hasAttribute('data-reset')) {
+      query = ''; tag = null; fast = { audio: false, format: null }; $('q').value = '';
+      document.querySelectorAll('[data-fast]').forEach((c) => c.setAttribute('aria-pressed', 'false'));
+      render();
+    } else if (t.hasAttribute('data-show-adult')) {
+      showAdult = true; store.set('library_show_adult_v1', '1'); openFromHash();
+    }
+  });
+  $('adultBtn').addEventListener('click', () => {
+    showAdult = !showAdult;
+    store.set('library_show_adult_v1', showAdult ? '1' : '0');
+    render();
+  });
+  window.addEventListener('hashchange', openFromHash);
+  // 리더에서 돌아오면(bfcache) 진도 다시 읽기
+  window.addEventListener('pageshow', (e) => { if (e.persisted) render(); });
 
   render();
-  // 링크로 상세 열기: /#naranhi
-  if (location.hash.length > 1) openSheet(decodeURIComponent(location.hash.slice(1))); // 공유 주소로 들어옴: 닫으면 주소만 지움
+  openFromHash();
 })();

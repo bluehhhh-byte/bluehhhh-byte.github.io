@@ -1,7 +1,7 @@
 // 사용: node tools/build-pages.mjs   (작품을 추가·수정한 뒤, 배포 전에 한 번)
 // 1) book/{id}.html — 카톡·문자에 링크를 보내면 표지·소개가 뜨는 미리보기 페이지 (열면 서재의 그 작품 창으로 이동)
 // 2) covers/og/{id}.jpg — 미리보기용 JPG 표지 (webp를 못 읽는 앱 대비, Python Pillow 필요)
-// 3) book-stats.js — 작품별 읽기 시간(본문 글자 수 ÷ 분당 500자)·듣기 시간(남자 목소리 1.3배 기준)을 공개 리더에서 계산
+// 3) book-stats.js — 작품별 읽기 시간(본문 글자 수 ÷ 분당 500자)·듣기 시간(남자 목소리 1.3배 기준)·첫 문장·장 제목을 공개 리더에서 계산
 import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
@@ -17,13 +17,22 @@ vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'books.js'), 'utf8'), ctx);
 const BOOKS = ctx.window.BOOKS;
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
-async function readMinutes(b) {
+// 리더 원고(novel-data.js)에서 읽기 시간·첫 문장·장 제목을 함께 뽑는다
+async function readInfo(b) {
   const r = await fetch(SITE + b.url + 'novel-data.js');
   if (!r.ok) throw new Error(`${b.title}: novel-data.js ${r.status}`);
   const c = { window: {} };
   vm.runInNewContext(await r.text(), c);
-  const chars = c.window.NOVEL_DATA.chapters.flatMap((ch) => ch.paragraphs).join('').replace(/\s/g, '').length;
-  return Math.max(1, Math.round(chars / CHARS_PER_MIN));
+  const chs = c.window.NOVEL_DATA.chapters;
+  const chars = chs.flatMap((ch) => ch.paragraphs).join('').replace(/\s/g, '').length;
+  // 첫 문장: 장면 번호(S#)·자막 지시·대사(이름 : )를 건너뛴 첫 서술 문단의 첫 문장. books.js의 firstLine이 있으면 그것을 쓴다
+  const para = chs[0].paragraphs.find((x) => !/^S#\d/.test(x) && !/^자막\s*—/.test(x) && !/^[^:]{1,24} : /.test(x)) || '';
+  const sentence = (para.match(/^.+?[.!?…](?=\s|$)(?:\s.+?[.!?…](?=\s|$))?/) || [para])[0];
+  return {
+    read: Math.max(1, Math.round(chars / CHARS_PER_MIN)),
+    firstLine: b.firstLine || (sentence.length > 80 ? sentence.split(/(?<=[.!?…])\s/)[0] : sentence),
+    chapters: chs.map((ch) => ch.subtitle)
+  };
 }
 
 async function listenMinutes(b) {
@@ -71,13 +80,14 @@ const stats = {};
 fs.mkdirSync(path.join(ROOT, 'book'), { recursive: true });
 fs.mkdirSync(path.join(ROOT, 'covers', 'og'), { recursive: true });
 for (const b of BOOKS) {
-  const [read, listen] = await Promise.all([readMinutes(b), listenMinutes(b)]);
-  stats[b.id] = { read, listen };
+  const [info, listen] = await Promise.all([readInfo(b), listenMinutes(b)]);
+  const read = info.read;
+  stats[b.id] = { read, listen, firstLine: info.firstLine, chapters: info.chapters };
   fs.writeFileSync(path.join(ROOT, 'book', `${b.id}.html`), ogPage(b));
   const src = path.join(ROOT, b.cover), dst = path.join(ROOT, 'covers', 'og', `${b.id}.jpg`);
   const py = spawnSync('python', ['-c', 'import sys;from PIL import Image;Image.open(sys.argv[1]).convert("RGB").save(sys.argv[2],"JPEG",quality=85)', src, dst]);
   if (py.status !== 0) throw new Error(`${b.title}: 표지 JPG 변환 실패 ${py.stderr}`);
-  console.log(`✓ ${b.title}: 읽기 ${read}분${listen ? ` · 듣기 ${listen}분` : ''}`);
+  console.log(`✓ ${b.title}: 읽기 ${read}분${listen ? ` · 듣기 ${listen}분` : ''} · “${info.firstLine}” · ${info.chapters.length}장`);
 }
 fs.writeFileSync(path.join(ROOT, 'book-stats.js'),
   `// tools/build-pages.mjs가 만든 파일 — 손으로 고치지 말 것\nwindow.BOOK_STATS = ${JSON.stringify(stats, null, 2)};\n`);
