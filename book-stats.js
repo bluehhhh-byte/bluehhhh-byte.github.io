@@ -6,7 +6,7 @@ window.BOOK_STATS = {
   },
   "two-attack": {
     "read": 53,
-    "listen": null
+    "listen": 84
   },
   "pink-on-call": {
     "read": 36,
