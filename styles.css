@@ -159,6 +159,14 @@ img { display: block; max-width: 100%; height: auto; }
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
+.chip-adult {
+  font-size: 0.78rem;
+}
+.chip-adult.on {
+  color: var(--bg);
+  background: var(--text);
+  border-color: var(--text);
+}
 .chip-sep {
   flex: none;
   width: 1px;
@@ -323,5 +331,41 @@ img { display: block; max-width: 100%; height: auto; }
 .share { display: flex; align-items: center; gap: 10px; margin-top: 18px; }
 .btn-share { height: 36px; padding: 0 14px; font-size: 0.85rem; }
 .share-msg { font-size: 0.8rem; color: var(--accent-2); }
+/* 19세 이상 숨김 안내 */
+.adult-notice {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 36px 16px 24px;
+}
+.adult-notice-badge {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: #c8322c;
+  color: #fff;
+  font-size: 1.2rem;
+  font-weight: 800;
+  margin-bottom: 18px;
+  box-shadow: 0 4px 16px rgba(200, 50, 44, 0.35);
+}
+.adult-notice-msg {
+  font-family: var(--font-body);
+  font-size: 1.05rem;
+  line-height: 1.7;
+  color: var(--text);
+  margin: 0 0 22px;
+  word-break: keep-all;
+  max-width: 26em;
+}
+.adult-notice-actions {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
 .foot { padding: 24px 16px 40px; text-align: center; font-size: 0.75rem; color: var(--muted); letter-spacing: 0.1em; }
 @media (prefers-reduced-motion: reduce) { .card, .sheet-panel { transition: none; animation: none; } }
