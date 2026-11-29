@@ -18,7 +18,9 @@
 
   const banner = (b) => `<span class="banner ${b.format.includes('시나리오') ? 'is-script' : 'is-novel'}">${esc(b.format)}</span>` +
     (b.adult ? '<span class="age19" title="19세 이상">19</span>' : '');
-  const meta = (b) => [b.genre, b.format, `${b.chapters}장`, b.audio ? '오디오북' : '', b.year].filter(Boolean).map(esc).join('<i>·</i>');
+  // 판본: 최종본(b 자체) + b.editions(예전 판)
+  const editions = (b) => [{ label: '최종본', name: b.title, url: b.url, cover: b.cover, key: b.key, note: '' }, ...(b.editions || [])];
+  const meta = (b) => [b.genre, b.format, `${b.chapters}장`, b.audio ? '오디오북' : '', b.editions ? `판본 ${editions(b).length}` : '', b.year].filter(Boolean).map(esc).join('<i>·</i>');
   const shown = () => (current === '전체' ? BOOKS : BOOKS.filter((b) => b.genre === current));
 
   function readButtons(b) {
@@ -56,14 +58,18 @@
     <button class="card" data-book="${b.id}" aria-label="${esc(b.title)} — ${esc(b.genre)}, ${esc(b.format)}">
       <img src="${b.cover}" alt="" loading="lazy" width="600" height="900">
       ${banner(b)}
+      ${b.editions ? `<span class="ed-badge">판본 ${editions(b).length}</span>` : ''}
     </button>`;
 
+  // 판본마다 진행 기록이 따로 있다 → 판본별로 이어 읽기 카드
   function continueCards(list) {
-    return list.map((b) => ({ b, pr: progress(b) })).filter((x) => x.pr).sort((x, y) => y.pr.at - x.pr.at).map(({ b, pr }) => `
-      <a class="card card-cont" href="${b.url}" aria-label="${esc(b.title)} 이어 읽기, ${pr.pct}%">
-        <img src="${b.cover}" alt="" loading="lazy" width="600" height="900">
+    const items = [];
+    list.forEach((b) => editions(b).forEach((ed) => { const pr = progress(ed); if (pr) items.push({ b, ed, pr }); }));
+    return items.sort((x, y) => y.pr.at - x.pr.at).map(({ b, ed, pr }) => `
+      <a class="card card-cont" href="${ed.url}" aria-label="${esc(ed.name)} 이어 읽기, ${pr.pct}%">
+        <img src="${ed.cover}" alt="" loading="lazy" width="600" height="900">
         ${banner(b)}
-        <span class="cont-info"><b>${esc(b.title)}</b>${esc(pr.where)}</span>
+        <span class="cont-info"><b>${esc(ed.name)}</b>${esc(pr.where)}</span>
         <span class="bar"><i style="width:${pr.pct}%"></i></span>
       </a>`);
   }
@@ -77,6 +83,23 @@
   }
 
   function render() { renderMenu(); renderHero(); renderRows(); }
+
+  function editionList(b) {
+    const eds = editions(b).map((ed, i) => {
+      const pr = progress(ed);
+      return `
+        <li class="ed ${i === 0 ? 'is-main' : ''}">
+          <img src="${ed.cover}" alt="" width="600" height="900" loading="lazy">
+          <div class="ed-text">
+            <span class="ed-label">${esc(ed.label)}</span>
+            <b>${esc(ed.name)}</b>
+            <small>${esc(ed.note)}${pr ? `${ed.note ? ' · ' : ''}${esc(pr.where)} ${pr.pct}%` : ''}</small>
+          </div>
+          <a class="btn ${i === 0 ? 'btn-play' : 'btn-ghost'}" href="${ed.url}">${pr ? '이어 읽기' : '읽기'}</a>
+        </li>`;
+    }).join('');
+    return `<h3 class="ed-head">판본 선택</h3><ul class="eds">${eds}</ul>`;
+  }
 
   function openSheet(id) {
     const b = BOOKS.find((x) => x.id === id);
@@ -94,7 +117,8 @@
         </div>
       </div>
       <p class="sheet-syn">${esc(b.synopsis)}</p>
-      <p class="tags">${b.tags.map((t) => `<span>${esc(t)}</span>`).join('')}</p>`;
+      <p class="tags">${b.tags.map((t) => `<span>${esc(t)}</span>`).join('')}</p>
+      ${b.editions ? editionList(b) : ''}`;
     $('sheet').classList.remove('hidden');
     document.body.classList.add('noscroll');
     $('sheetPanel').querySelector('.sheet-x').focus();

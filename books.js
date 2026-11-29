@@ -76,6 +76,12 @@ window.BOOKS = [
     cover: 'covers/whereabouts-of-what-we-loved.webp',
     key: 'whereabouts_progress_v1',
     tags: ['이별', '무너지는 도시', '취향', '오디오북'],
+    // 같은 이야기의 예전 판본들 (최종본은 위 url/cover/key). 서재 첫 판(2026-11-16)의 묶음을 되살림
+    editions: [
+      { label: '이전 판', name: '별이 지고 난 뒤에도', url: '/even-after-the-stars-fall/', cover: 'covers/even-after-the-stars-fall.webp', key: 'even_after_stars_fall_progress_v1', note: '잊지 못한 사람들이 흘러드는 별의 도시 · 2026.11.10' },
+      { label: '이전 판', name: '공통의 취향', url: '/common-taste/', cover: 'covers/common-taste.webp', key: 'common_taste_progress_v1', note: '처음 펴낸 판 · 2026.11.10' },
+      { label: '초판', name: '반추 (返追)', url: '/after-the-stars-fall/', cover: 'covers/after-the-stars-fall.webp', key: 'after_stars_fall_progress_v1', note: '「별이 지고 난 뒤에도」의 첫 판 · 2026.11.09' }
+    ],
     synopsis: '오 년의 연애가 끝난 뒤, 이유 없이 무너지고 사람들이 묻지 않고 다시 쌓는 도시. 열다섯 살부터 ‘괜찮다’를 연습해 온 남자가, 함께 좋아하게 된 것들의 목록을 들고 그녀가 남긴 ‘잘 지내요’의 뜻을 찾아 걷는다.'
   }
 ];
