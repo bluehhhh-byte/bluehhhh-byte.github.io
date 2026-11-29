@@ -94,6 +94,11 @@ img { display: block; max-width: 100%; height: auto; }
 .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; }
 .tags span { padding: 3px 10px; border-radius: 999px; font-size: 0.74rem; color: var(--text-2); border: 1px solid rgba(169, 177, 199, 0.3); }
 
+/* 다 읽음 · 공유 */
+.done-badge { position: absolute; left: 6px; bottom: 6px; padding: 2px 7px; border-radius: 999px; font-size: 0.66rem; font-weight: 700; background: rgba(7, 10, 22, 0.8); color: var(--accent-2); border: 1px solid var(--line); }
+.share { display: flex; align-items: center; gap: 10px; margin-top: 18px; }
+.btn-share { height: 36px; padding: 0 14px; font-size: 0.85rem; }
+.share-msg { font-size: 0.8rem; color: var(--accent-2); }
 .foot { padding: 24px 16px 40px; text-align: center; font-size: 0.75rem; color: var(--muted); letter-spacing: 0.1em; }
 @media (prefers-reduced-motion: reduce) { .card, .sheet-panel { transition: none; animation: none; } }
 

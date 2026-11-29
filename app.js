@@ -11,6 +11,8 @@
   function progress(b) {
     try {
       const p = JSON.parse(localStorage.getItem(b.key) || 'null');
+      // 리더가 마지막 '끝' 페이지에 닿으면 finishedAt을 남긴다. 다시 읽기 시작하면 리더가 지운다
+      if (p && p.finishedAt) return { done: true, pct: 100, where: '다 읽음', at: p.finishedAt };
       if (!p || !p.totalPages || !(p.pageIndex > 0)) return null;
       return { pct: Math.min(100, Math.round(((p.pageIndex + 1) / p.totalPages) * 100)), where: p.chapterTitle || '', at: p.updatedAt || 0 };
     } catch (e) { return null; }
@@ -23,6 +25,7 @@
 
   function readButtons(b) {
     const pr = progress(b);
+    if (pr && pr.done) return `<a class="btn btn-play" href="${b.url}?restart=1">↺ 처음부터 다시</a><span class="hint">다 읽음</span>`;
     return `<a class="btn btn-play" href="${b.url}">▶ ${pr ? '이어 읽기' : '읽기'}</a>` +
       (pr ? `<span class="hint">${esc(pr.where)} · ${pr.pct}%</span>` : '');
   }
@@ -56,10 +59,11 @@
     <button class="card" data-book="${b.id}" aria-label="${esc(b.title)} — ${esc(b.genre)}, ${esc(b.format)}">
       <img src="${b.cover}" alt="" loading="lazy" width="600" height="900">
       ${banner(b)}
+      ${(progress(b) || {}).done ? '<span class="done-badge">다 읽음</span>' : ''}
     </button>`;
 
   function continueCards(list) {
-    return list.map((b) => ({ b, pr: progress(b) })).filter((x) => x.pr).sort((x, y) => y.pr.at - x.pr.at).map(({ b, pr }) => `
+    return list.map((b) => ({ b, pr: progress(b) })).filter((x) => x.pr && !x.pr.done).sort((x, y) => y.pr.at - x.pr.at).map(({ b, pr }) => `
       <a class="card card-cont" href="${b.url}" aria-label="${esc(b.title)} 이어 읽기, ${pr.pct}%">
         <img src="${b.cover}" alt="" loading="lazy" width="600" height="900">
         ${banner(b)}
@@ -71,7 +75,8 @@
   function renderRows() {
     const list = shown();
     const genres = current === '전체' ? GENRES : [current];
-    const rows = [['이어 읽기', continueCards(list)], ...genres.map((g) => [g, list.filter((b) => b.genre === g).map(card)])];
+    const done = list.filter((b) => (progress(b) || {}).done).map(card);
+    const rows = [['이어 읽기', continueCards(list)], ...genres.map((g) => [g, list.filter((b) => b.genre === g).map(card)]), ['다 읽은 작품', done]];
     $('rows').innerHTML = rows.filter(([, c]) => c.length).map(([t, c]) =>
       `<section class="row"><h2>${esc(t)}</h2><div class="track">${c.join('')}</div></section>`).join('');
   }
@@ -94,20 +99,44 @@
         </div>
       </div>
       <p class="sheet-syn">${esc(b.synopsis)}</p>
-      <p class="tags">${b.tags.map((t) => `<span>${esc(t)}</span>`).join('')}</p>`;
+      <p class="tags">${b.tags.map((t) => `<span>${esc(t)}</span>`).join('')}</p>
+      <p class="share"><button class="btn btn-ghost btn-share" data-share="${b.id}">🔗 링크 복사</button><span class="share-msg" role="status" aria-live="polite"></span></p>`;
     $('sheet').classList.remove('hidden');
     document.body.classList.add('noscroll');
     $('sheetPanel').querySelector('.sheet-x').focus();
+    // 작품 주소: /#id — 공유하면 그 작품 정보 창이 바로 열린다. 뒤로 가기로 닫힘
+    if (location.hash !== '#' + id) { history.pushState({ sheet: id }, '', '#' + id); pushed = true; }
   }
 
-  function closeSheet() {
+  let pushed = false;
+  function hideSheet() {
     $('sheet').classList.add('hidden');
     document.body.classList.remove('noscroll');
   }
+  function closeSheet() {
+    if ($('sheet').classList.contains('hidden')) return;
+    hideSheet();
+    if (pushed) { pushed = false; history.back(); }
+    else if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  }
+  window.addEventListener('popstate', () => {
+    pushed = false;
+    const id = decodeURIComponent(location.hash.slice(1));
+    if (id && BOOKS.some((b) => b.id === id)) openSheet(id); else hideSheet();
+  });
+
+  async function copyLink(id, btn) {
+    const url = location.origin + location.pathname + '#' + id;
+    const msg = btn.parentNode.querySelector('.share-msg');
+    try { await navigator.clipboard.writeText(url); msg.textContent = '복사했어요'; }
+    catch (e) { window.prompt('이 주소를 복사하세요', url); }
+    setTimeout(() => { msg.textContent = ''; }, 2000);
+  }
 
   document.addEventListener('click', (e) => {
-    const t = e.target.closest('[data-book],[data-close],[data-genre]');
+    const t = e.target.closest('[data-book],[data-close],[data-genre],[data-share]');
     if (!t) return;
+    if (t.hasAttribute('data-share')) { copyLink(t.getAttribute('data-share'), t); return; }
     if (t.hasAttribute('data-genre')) { current = t.getAttribute('data-genre'); render(); window.scrollTo({ top: 0 }); }
     else if (t.hasAttribute('data-close')) closeSheet();
     else openSheet(t.getAttribute('data-book'));
@@ -118,5 +147,5 @@
 
   render();
   // 링크로 상세 열기: /#naranhi
-  if (location.hash.length > 1) openSheet(decodeURIComponent(location.hash.slice(1)));
+  if (location.hash.length > 1) openSheet(decodeURIComponent(location.hash.slice(1))); // 공유 주소로 들어옴: 닫으면 주소만 지움
 })();
