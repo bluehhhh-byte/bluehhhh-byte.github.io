@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>습작들 개편 시안 비교</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  body { margin: 0; background: #f6f1e7; color: #1f1b16; font-family: 'Pretendard', system-ui, sans-serif; line-height: 1.6; }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 28px 16px 60px; }
+  h1 { font-size: 1.4rem; margin: 0 0 4px; }
+  p.sub { margin: 0 0 24px; color: #6b6257; font-size: 0.9rem; }
+  .card { background: #fffdf8; border: 1px solid #d9cfbd; border-radius: 8px; padding: 18px; margin-bottom: 16px; }
+  .card h2 { margin: 0; font-size: 1.1rem; }
+  .card .who { font-size: 0.78rem; letter-spacing: 0.1em; color: #8a2e2a; font-weight: 700; }
+  .card ul { margin: 10px 0 14px; padding-left: 18px; font-size: 0.92rem; }
+  .card a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; background: #1f1b16; color: #f6f1e7; border-radius: 4px; text-decoration: none; font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 8px; }
+  th, td { border-bottom: 1px solid #d9cfbd; padding: 8px 6px; text-align: left; vertical-align: top; }
+  th { color: #6b6257; font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>습작들 개편 시안 세 가지</h1>
+  <p class="sub">셋 다 "넷플릭스 형식을 버리고, 문집처럼 글이 먼저"라는 같은 방향이에요. 차이는 아래 표를 보세요. 각 시안은 눌러서 직접 넘겨 볼 수 있어요(시안이라 버튼 일부는 동작하지 않아요).</p>
+
+  <div class="card">
+    <span class="who">CLAUDE</span>
+    <h2>차례로 여는 문집</h2>
+    <ul>
+      <li>문예지 차례 페이지처럼 01~05 큰 번호, 가운데 정렬 표제</li>
+      <li>소설·시나리오의 <b>실제 첫 문장</b>을 보여 줌 (예: "그녀가 떠난 것은 금요일이었다.")</li>
+      <li>검색·필터는 "찾기"를 눌러야 나옴, 19 숨기기는 맨 아래</li>
+    </ul>
+    <a href="claude.html">시안 보기</a>
+  </div>
+
+  <div class="card">
+    <span class="who">CODEX</span>
+    <h2>습작들, 다섯 편의 문장</h2>
+    <ul>
+      <li>왼쪽 정렬의 아주 큰 "습작들" 제호, 잡지 표지 느낌</li>
+      <li>검색창·필터·<b>모든 태그가 처음부터 펼쳐져</b> 있음</li>
+      <li>19 작품은 <b>처음부터 숨김</b>, 스위치로 보이게</li>
+    </ul>
+    <a href="codex.html">시안 보기</a>
+  </div>
+
+  <div class="card">
+    <span class="who">GEMINI</span>
+    <h2>지면(紙面)과 목차</h2>
+    <ul>
+      <li>작품마다 <b>테두리 있는 지면 카드</b>, 첫 문장을 회색 상자에 크게</li>
+      <li>위쪽 도구줄에 갈래 탭(개수 표시)·검색창·19 숨기기가 늘 보임</li>
+      <li>"먹색 서재" 버튼으로 밤 화면 전환</li>
+    </ul>
+    <a href="gemini.html">시안 보기</a>
+  </div>
+
+  <div class="card">
+    <h2>한눈에 비교</h2>
+    <table>
+      <tr><th></th><th>Claude</th><th>Codex</th><th>Gemini</th></tr>
+      <tr><td>첫인상</td><td>조용한 차례</td><td>잡지 표지</td><td>정돈된 카드</td></tr>
+      <tr><td>첫 문장</td><td>본문 실제 첫 문장</td><td>소개글 첫 문장</td><td>소개글 첫 문장</td></tr>
+      <tr><td>검색·필터</td><td>숨김("찾기")</td><td>늘 펼침+태그 전부</td><td>늘 보임</td></tr>
+      <tr><td>19 작품</td><td>보임(맨 아래 숨기기)</td><td>기본 숨김</td><td>보임(위 숨기기)</td></tr>
+      <tr><td>펼치면</td><td>그 자리에 차례·표지</td><td>대화상자</td><td>그 자리에 차례</td></tr>
+      <tr><td>표지</td><td>PC에서만 작게</td><td>오른쪽 작게</td><td>오른쪽 작게</td></tr>
+    </table>
+  </div>
+</div>
+</body>
+</html>

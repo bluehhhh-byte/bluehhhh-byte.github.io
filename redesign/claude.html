@@ -1,0 +1,175 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>습작들 — 개편 시안 (Claude: 차례로 여는 문집)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Serif+KR:wght@300;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root {
+    --paper: #f6f1e7; --ink: #1f1b16; --ink-2: #4a433a; --muted: #6b6257; --rule: #d9cfbd;
+    --accent: #8a2e2a; --accent-soft: rgba(138, 46, 42, 0.08); --card: #fbf8f1;
+    --serif: 'Gowun Batang', 'Noto Serif KR', serif; --display: 'Noto Serif KR', 'Gowun Batang', serif;
+    --sans: 'Pretendard', system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --paper: #15130f; --ink: #ece4d4; --ink-2: #cfc5b2; --muted: #a39887; --rule: #3a342b; --accent: #e0897f; --accent-soft: rgba(224, 137, 127, 0.1); --card: #1c1914; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--serif); line-height: 1.75; -webkit-font-smoothing: antialiased; }
+  a { color: inherit; }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 0 20px; }
+
+  /* 머리 — 문예지 표제 */
+  .masthead { padding: 56px 0 28px; text-align: center; border-bottom: 1px solid var(--rule); }
+  .kicker { font-family: var(--sans); font-size: 0.75rem; letter-spacing: 0.32em; color: var(--muted); margin: 0 0 14px; }
+  .masthead h1 { font-family: var(--display); font-weight: 600; font-size: clamp(2.6rem, 11vw, 4rem); letter-spacing: 0.18em; margin: 0; line-height: 1.1; }
+  .masthead p.lede { margin: 16px 0 0; color: var(--ink-2); font-size: 1rem; }
+
+  /* 읽던 곳 한 줄 */
+  .resume { display: flex; align-items: baseline; gap: 10px; margin: 22px 0 0; padding: 12px 16px; background: var(--accent-soft); border-left: 3px solid var(--accent); font-family: var(--sans); font-size: 0.9rem; }
+  .resume b { font-family: var(--serif); font-weight: 700; }
+  .resume a { margin-left: auto; color: var(--accent); font-weight: 600; text-decoration: none; white-space: nowrap; min-height: 44px; display: inline-flex; align-items: center; }
+
+  /* 차례 머리 + 찾기 */
+  .toc-head { display: flex; align-items: center; justify-content: space-between; margin: 40px 0 6px; }
+  .toc-head h2 { font-family: var(--sans); font-size: 0.8rem; letter-spacing: 0.4em; color: var(--muted); margin: 0; font-weight: 600; }
+  .find-btn { font-family: var(--sans); font-size: 0.85rem; background: none; border: 1px solid var(--rule); color: var(--ink-2); border-radius: 999px; padding: 0 16px; min-height: 40px; cursor: pointer; }
+  .finder { display: none; padding: 14px 0 6px; border-bottom: 1px solid var(--rule); font-family: var(--sans); }
+  .finder.on { display: block; }
+  .finder input { width: 100%; font: inherit; font-size: 1rem; padding: 10px 2px; border: 0; border-bottom: 1px solid var(--ink-2); background: transparent; color: var(--ink); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 4px; }
+  .chip { font: inherit; font-size: 0.82rem; border: 1px solid var(--rule); background: none; color: var(--ink-2); border-radius: 999px; padding: 0 14px; min-height: 36px; cursor: pointer; }
+  .chip[aria-pressed="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+  /* 차례 — 작품 한 편 */
+  .works { list-style: none; margin: 0; padding: 0; }
+  .work { border-bottom: 1px solid var(--rule); padding: 30px 0 28px; display: grid; grid-template-columns: 52px 1fr; gap: 0 14px; }
+  .num { font-family: var(--display); font-weight: 300; font-size: 1.9rem; color: var(--muted); line-height: 1; padding-top: 6px; }
+  .work h3 { font-family: var(--display); font-weight: 600; font-size: 1.65rem; margin: 0; line-height: 1.3; }
+  .work h3 small { display: block; font-family: var(--serif); font-weight: 400; font-size: 0.95rem; color: var(--ink-2); margin-top: 2px; }
+  .meta { font-family: var(--sans); font-size: 0.78rem; color: var(--muted); margin: 8px 0 0; display: flex; flex-wrap: wrap; gap: 4px 10px; }
+  .meta span { white-space: nowrap; }
+  .age { color: #fff; background: #b3261e; border-radius: 3px; padding: 0 5px; font-weight: 700; }
+  .done { color: var(--accent); font-weight: 600; }
+  .first { margin: 16px 0 0; font-size: 1.08rem; color: var(--ink); position: relative; padding-left: 18px; }
+  .first::before { content: '“'; position: absolute; left: 0; top: -4px; font-size: 1.6rem; color: var(--accent); font-family: var(--display); }
+  .syn { margin: 12px 0 0; color: var(--ink-2); font-size: 0.97rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .work.open .syn { -webkit-line-clamp: unset; }
+  .row-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; font-family: var(--sans); }
+  .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border-radius: 4px; font-size: 0.92rem; font-weight: 600; text-decoration: none; cursor: pointer; border: 1px solid var(--ink); }
+  .btn-read { background: var(--ink); color: var(--paper); }
+  .btn-more { background: none; color: var(--ink); border-color: var(--rule); }
+  .more { display: none; margin-top: 18px; padding: 18px 18px 8px; background: var(--card); border: 1px solid var(--rule); }
+  .work.open .more { display: grid; grid-template-columns: 96px 1fr; gap: 18px; }
+  .more img { width: 96px; aspect-ratio: 2/3; object-fit: cover; border-radius: 2px; box-shadow: 0 6px 18px rgba(0,0,0,0.18); }
+  .more h4 { font-family: var(--sans); font-size: 0.72rem; letter-spacing: 0.3em; color: var(--muted); margin: 0 0 6px; }
+  .chapters { margin: 0 0 12px; padding: 0; list-style: none; counter-reset: ch; font-size: 0.92rem; }
+  .chapters li { counter-increment: ch; padding: 3px 0; border-bottom: 1px dotted var(--rule); }
+  .chapters li::before { content: counter(ch) '. '; color: var(--muted); font-family: var(--sans); font-size: 0.8rem; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 12px; font-family: var(--sans); }
+  .tags button { font: inherit; font-size: 0.78rem; background: none; border: 0; color: var(--accent); padding: 4px 2px; min-height: 32px; cursor: pointer; }
+  .share { font-family: var(--sans); font-size: 0.82rem; color: var(--muted); background: none; border: 0; text-decoration: underline; cursor: pointer; min-height: 40px; padding: 0; }
+
+  .foot { text-align: center; padding: 48px 0 64px; font-family: var(--sans); font-size: 0.75rem; letter-spacing: 0.2em; color: var(--muted); }
+  .foot button { font: inherit; letter-spacing: 0; background: none; border: 0; color: var(--muted); text-decoration: underline; cursor: pointer; min-height: 40px; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  @media (min-width: 900px) {
+    .wrap { max-width: 820px; }
+    .work { grid-template-columns: 80px 1fr 110px; }
+    .num { font-size: 2.6rem; }
+    .thumb { display: block !important; width: 96px; aspect-ratio: 2/3; object-fit: cover; justify-self: end; border-radius: 2px; box-shadow: 0 6px 18px rgba(0,0,0,0.15); grid-row: 1 / span 1; grid-column: 3; }
+    .work.open .thumb { visibility: hidden; }
+  }
+  .thumb { display: none; }
+  @media (prefers-reduced-motion: no-preference) { .work { transition: background 0.2s ease; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="masthead">
+    <p class="kicker">단편소설 · 단편 시나리오</p>
+    <h1>습작들</h1>
+    <p class="lede">다섯 편의 짧은 이야기. 첫 문장부터 읽어 보세요.</p>
+  </header>
+
+  <div class="resume" role="status">
+    <span>읽던 곳</span><b>「나란히」</b><span>제2장 · 11%</span>
+    <a href="#">이어 읽기 →</a>
+  </div>
+
+  <div class="toc-head">
+    <h2>차례</h2>
+    <button class="find-btn" aria-expanded="false" aria-controls="finder" onclick="const f=document.getElementById('finder');f.classList.toggle('on');this.setAttribute('aria-expanded',f.classList.contains('on'))">찾기</button>
+  </div>
+  <div id="finder" class="finder">
+    <label class="sr" for="q" style="position:absolute;left:-9999px">작품 검색</label>
+    <input id="q" type="search" placeholder="제목, 태그, 내용으로 찾기">
+    <div class="chips">
+      <button class="chip" aria-pressed="false">오디오북</button>
+      <button class="chip" aria-pressed="false">소설</button>
+      <button class="chip" aria-pressed="false">시나리오</button>
+    </div>
+  </div>
+
+  <ol class="works" id="works"></ol>
+
+  <footer class="foot">
+    습작들 · 소리 없는 서재<br>
+    <button aria-pressed="false">19 작품 숨기기</button>
+  </footer>
+</div>
+
+<script>
+const IMG = 'https://bluehhhh-byte.github.io/covers/';
+const BOOKS = [
+  { id: 'tuning', title: '조율', subtitle: '늦게 듣는 사람', genre: '멜로', format: '단편 시나리오', ch: ['어른처럼','뭔가 잘못됐어','어른이 된 아이','그녀가 말했다','그댄 달라요','우리의 방식','여행가'], read: 19, listen: 33, cover: 'tuning.webp', done: true,
+    first: '창에 빗줄기. 장마 첫날.', tags: ['장마','통영','조율사','바둑','난청','권진아'],
+    syn: '장마가 오면 집 피아노의 음이 조금씩 올라간다. 결혼 31년 차, 일감이 줄어든 조율사 경애는 AI 회사에 ‘사람처럼 조금 틀린’ 연주를 녹음해 팔기 시작하고, 귀가 멀어지는 은퇴 바둑 기사 도현은 식탁 위 자막 앱으로 아내의 말을 읽는다.' },
+  { id: 'two-attack', title: '투 어택', subtitle: '두 번째 공을, 처음으로 나에게', genre: '멜로', format: '단편소설', adult: true, ch: ['Alice in Deep','폭설 혹은 난시','거인','새들은 기쁨의 노래로 봄을 맞이한다 환희에 차','독립','오늘보다 더 기쁜 날은 남은 생에 많지 않을 것이다'], read: 53, listen: 84, cover: 'two-attack.webp',
+    first: '당신은 이제 여기 없다. 그래서 당신에게 이 이야기를 한다.', tags: ['배구','세터','포커','이스탄불'],
+    syn: '스물두 해 동안 남에게 공을 올려 주기만 한 마흔 살 세터 엘리프. 한 시즌짜리 ‘보험’으로 온 이스탄불에서 사천 명이 처음으로 그녀의 이름을 부른 밤, 그녀는 지하 장비실로 낯선 포커 선수의 손목을 끌고 내려간다.' },
+  { id: 'pink-on-call', title: '핑크는 통화 중', subtitle: '', genre: '로맨틱 코미디', format: '단편 시나리오', ch: ['나를 돌아봐','우리는','사랑, 두려움','다투고 난 뒤','또 하루','굴레를 벗어나'], read: 36, listen: 57, cover: 'pink-on-call.webp',
+    first: '불판 위 고기가 타들어 가는데 둘 다 어색해서 손을 못 댄다.', tags: ['보이스톡','특촬물','마스크맨','반려견'],
+    syn: '어느 날 모경의 프로필이 마스크맨 핑크로 바뀐다. 보이스톡에서는 한마디도 놓치지 않고 몰아붙이고, 만나면 모든 걸 기억한 채 순하게 웃는 그녀.' },
+  { id: 'naranhi', title: '나란히', subtitle: '예보에 없던 사람', genre: '로맨틱 코미디', format: '단편 시나리오', ch: ['넌 감동이었어','사랑한다는 흔한 말','이상기후','좋은 사람','사랑한다 말해도','화해','0+0','입춘','사랑하게 될 거야','Somebody'], read: 50, listen: 81, cover: 'side-by-side.webp',
+    first: '섬진강 옆 국도. 불 켜진 캐노피 하나가 어둠 속에 떠 있다.', tags: ['곡성','기상캐스터','주유소','사투리'],
+    syn: '날씨를 말하는 여자와 날씨에 대비하는 남자. 섬진강 국도변 주유소에서 시작된 사랑이, 서울로 ‘올라가는’ 꿈과 고향으로 ‘내려온’ 삶 사이에서 말 한마디에 흔들린다.' },
+  { id: 'whereabouts', title: '우리가 좋아했던 것들의 행방', subtitle: '', genre: '판타지 멜로', format: '단편소설', ch: ['농담처럼','별이 지고 있다','시한부','괴물','교통정리','시간이 우리를 바꿀 수 있다면','닫힌 엔딩','너머'], read: 82, listen: 130, cover: 'whereabouts-of-what-we-loved.webp',
+    first: '그녀가 떠난 것은 금요일이었다.', tags: ['이별','무너지는 도시','취향'],
+    syn: '오 년의 연애가 끝난 뒤, 이유 없이 무너지고 사람들이 묻지 않고 다시 쌓는 도시. 열다섯 살부터 ‘괜찮다’를 연습해 온 남자가, 함께 좋아하게 된 것들의 목록을 들고 그녀가 남긴 ‘잘 지내요’의 뜻을 찾아 걷는다.' }
+];
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+document.getElementById('works').innerHTML = BOOKS.map((b, i) => `
+  <li class="work" id="w-${b.id}">
+    <div class="num" aria-hidden="true">${String(i + 1).padStart(2, '0')}</div>
+    <div>
+      <h3>${esc(b.title)}${b.subtitle ? `<small>${esc(b.subtitle)}</small>` : ''}</h3>
+      <p class="meta"><span>${b.format}</span><span>${b.genre}</span><span>${b.ch.length}장</span><span>읽기 ${b.read}분</span><span>듣기 ${b.listen}분</span>${b.adult ? '<span class="age">19</span>' : ''}${b.done ? '<span class="done">다 읽음</span>' : ''}</p>
+      <p class="first">${esc(b.first)}</p>
+      <p class="syn">${esc(b.syn)}</p>
+      <div class="row-actions">
+        <a class="btn btn-read" href="#">${b.done ? '처음부터 다시' : '읽기'}</a>
+        <button class="btn btn-more" aria-expanded="false" onclick="const w=this.closest('.work');w.classList.toggle('open');this.setAttribute('aria-expanded',w.classList.contains('open'));this.textContent=w.classList.contains('open')?'접기':'차례 보기'">차례 보기</button>
+      </div>
+      <div class="more">
+        <img src="${IMG + b.cover}" alt="「${esc(b.title)}」 표지" loading="lazy">
+        <div>
+          <h4>차례</h4>
+          <ol class="chapters">${b.ch.map((c) => `<li>${esc(c)}</li>`).join('')}</ol>
+          <div class="tags">${b.tags.map((t) => `<button>#${esc(t)}</button>`).join('')}</div>
+          <button class="share">링크 복사</button>
+        </div>
+      </div>
+    </div>
+    <img class="thumb" src="${IMG + b.cover}" alt="" loading="lazy">
+  </li>`).join('');
+document.getElementById('w-tuning').classList.add('open');
+document.querySelector('#w-tuning .btn-more').textContent = '접기';
+</script>
+</body>
+</html>
