@@ -1,5 +1,5 @@
 /* 습작들 — 차례로 여는 문집. 데이터: books.js(작품) + book-stats.js(읽기·듣기 시간, 첫 문장, 장 제목 — tools/build-pages.mjs가 만듦)
-   무음 원칙: 소리는 리더에서만. 19 작품은 기본으로 숨김 */
+   무음 원칙: 소리는 리더에서만. 19 작품도 함께 보여 준다(작은 19 표시만) */
 (() => {
   'use strict';
   const STATS = window.BOOK_STATS || {};
@@ -28,12 +28,10 @@
   let fast = { audio: false, format: null };
   let tag = null;
   const open = new Set();
-  let showAdult = store.get('library_show_adult_v1') === '1';
 
   function visible() {
     const q = query.replace(/\s+/g, '').toLowerCase();
     return BOOKS.filter((b) => {
-      if (b.adult && !showAdult) return false;
       if (fast.audio && !b.audio) return false;
       if (fast.format === 'novel' && b.format !== '단편소설') return false;
       if (fast.format === 'script' && b.format !== '단편 시나리오') return false;
@@ -47,7 +45,7 @@
   }
 
   function renderResume() {
-    const last = BOOKS.filter((b) => !b.adult || showAdult)
+    const last = BOOKS
       .map((b) => ({ b, p: progress(b) })).filter((x) => x.p && !x.p.done)
       .sort((x, y) => y.p.at - x.p.at)[0];
     $('resume').innerHTML = last ? `
@@ -97,24 +95,14 @@
     $('works').innerHTML = list.length ? list.map(work).join('')
       : '<li class="empty">찾는 작품이 없어요. <button class="share" data-reset>모두 보기</button></li>';
     $('activeTag').innerHTML = tag ? `<span class="active-tag">#${esc(tag)} 작품만 <button data-untag aria-label="태그 해제">✕</button></span>` : '';
-    const hiddenCount = BOOKS.filter((b) => b.adult).length;
-    $('adultBtn').hidden = !hiddenCount;
-    $('adultBtn').textContent = showAdult ? '19 작품 숨기기' : `19 작품 보기 (+${hiddenCount}편)`;
-    $('adultBtn').setAttribute('aria-pressed', String(showAdult));
     $('live').textContent = (query || tag || fast.audio || fast.format) ? `작품 ${list.length}편` : '';
   }
 
-  // 작품 주소 /#id — 그 작품으로 가서 펼친다. 숨긴 19 작품이면 안내
+  // 작품 주소 /#id — 그 작품으로 가서 펼친다
   function openFromHash() {
     const id = decodeURIComponent(location.hash.slice(1));
     const b = BOOKS.find((x) => x.id === id);
-    $('notice').hidden = true;
     if (!b) return;
-    if (b.adult && !showAdult) {
-      $('notice').hidden = false;
-      $('notice').innerHTML = `「${esc(b.title)}」은 19세 이상 작품이라 숨겨 두었어요. <button class="share" data-show-adult>보기</button>`;
-      return;
-    }
     query = ''; tag = null; fast = { audio: false, format: null };
     $('q').value = '';
     document.querySelectorAll('[data-fast]').forEach((c) => c.setAttribute('aria-pressed', 'false'));
@@ -154,7 +142,7 @@
   }
 
   document.addEventListener('click', (e) => {
-    const t = e.target.closest('[data-toggle],[data-tag],[data-untag],[data-fast],[data-share],[data-reset],[data-show-adult]');
+    const t = e.target.closest('[data-toggle],[data-tag],[data-untag],[data-fast],[data-share],[data-reset]');
     if (!t) return;
     if (t.dataset.toggle) {
       const id = t.dataset.toggle;
@@ -183,14 +171,7 @@
       query = ''; tag = null; fast = { audio: false, format: null }; $('q').value = '';
       document.querySelectorAll('[data-fast]').forEach((c) => c.setAttribute('aria-pressed', 'false'));
       render();
-    } else if (t.hasAttribute('data-show-adult')) {
-      showAdult = true; store.set('library_show_adult_v1', '1'); openFromHash();
     }
-  });
-  $('adultBtn').addEventListener('click', () => {
-    showAdult = !showAdult;
-    store.set('library_show_adult_v1', showAdult ? '1' : '0');
-    render();
   });
   window.addEventListener('hashchange', openFromHash);
   // 리더에서 돌아오면(bfcache) 진도 다시 읽기

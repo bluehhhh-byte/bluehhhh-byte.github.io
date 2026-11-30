@@ -78,7 +78,7 @@
   .btn-more { background: none; color: var(--ink-2); border: 0; text-decoration: underline; text-underline-offset: 4px; padding: 0 6px; }
   .more { margin-top: 14px; padding: 14px 0 0; border-top: 1px dotted var(--rule); display: grid; grid-template-columns: 92px 1fr; gap: 16px; }
   .more[hidden] { display: none; }
-  .more img { width: 92px; aspect-ratio: 2/3; object-fit: cover; border-radius: 1px; border: 1px solid rgba(0,0,0,0.08); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+  .more img { width: 92px; height: auto; aspect-ratio: 2/3; object-fit: cover; border-radius: 1px; border: 1px solid rgba(0,0,0,0.08); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
   .more h4 { font-family: var(--sans); font-size: 0.72rem; letter-spacing: 0.3em; color: var(--muted); margin: 0 0 6px; }
   .chapters { margin: 0 0 12px; padding: 0; list-style: none; counter-reset: ch; font-size: 0.92rem; }
   .chapters li { counter-increment: ch; padding: 3px 0; border-bottom: 1px dotted var(--rule); }
@@ -100,7 +100,7 @@
     .wrap { max-width: 860px; }
     .work { grid-template-columns: 76px 1fr 104px; gap: 0 18px; }
     .num { font-size: 2.5rem; }
-    .thumb { display: block; width: 96px; aspect-ratio: 2/3; object-fit: cover; justify-self: end; border-radius: 1px; border: 1px solid rgba(0,0,0,0.08); box-shadow: 0 1px 3px rgba(0,0,0,0.08); grid-column: 3; grid-row: 1; }
+    .thumb { display: block; width: 96px; height: auto; aspect-ratio: 2/3; align-self: start; object-fit: cover; justify-self: end; border-radius: 1px; border: 1px solid rgba(0,0,0,0.08); box-shadow: 0 1px 3px rgba(0,0,0,0.08); grid-column: 3; grid-row: 1; }
     .more img { display: none; }
     .more { grid-template-columns: 1fr; }
   }
