@@ -77,10 +77,7 @@
   .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border-radius: 4px; font-size: 0.92rem; font-weight: 600; text-decoration: none; cursor: pointer; border: 1px solid var(--ink); }
   .btn-read { background: none; color: var(--ink); border: 1px solid var(--ink); }
   .btn-more { background: none; color: var(--ink-2); border: 0; text-decoration: underline; text-underline-offset: 4px; padding: 0 6px; }
-  .more { position: relative; isolation: isolate; overflow: hidden; margin-top: 14px; padding: 18px 16px 10px; border-top: 1px dotted var(--rule); display: grid; grid-template-columns: 1fr; gap: 14px; }
-  /* 표지를 흐리게 깔아 차례·작가의 말 뒤 배경으로 */
-  .more::before { content: ''; position: absolute; inset: -40px; z-index: -1; background: var(--cover) center / cover no-repeat; filter: blur(9px) saturate(1.1); opacity: 0.3; transform: scale(1.06); }
-  .more::after { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--paper); opacity: 0.55; }
+  .more { margin-top: 14px; padding: 14px 0 0; border-top: 1px dotted var(--rule); display: grid; grid-template-columns: 1fr; gap: 14px; }
   .more[hidden] { display: none; }
   .more h4 { font-family: var(--sans); font-size: 0.72rem; letter-spacing: 0.3em; color: var(--muted); margin: 0 0 6px; }
   .chapters { margin: 0 0 12px; padding: 0; list-style: none; counter-reset: ch; font-size: 0.92rem; }
@@ -115,5 +112,10 @@
 .preface p { margin: 4px 0 0; max-width: 32em; padding-left: 14px; border-left: 1px solid var(--rule); }
 .note { margin: 0 0 14px; font-size: 0.93rem; color: var(--ink-2); line-height: 1.8; }
 
-:root[data-theme="ink"] .more::before { opacity: 0.75; } :root[data-theme="ink"] .more::after { opacity: 0.45; }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="paper"]) .more::before { opacity: 0.75; } :root:not([data-theme="paper"]) .more::after { opacity: 0.45; } }
+
+/* 차례 뒤에만 표지를 깐다 — 살짝 흐리게, 글자 쪽(왼쪽)은 종이색으로 덮고 오른쪽으로 갈수록 표지가 보이게 */
+.toc-box { position: relative; isolation: isolate; overflow: hidden; padding: 16px 16px 8px; margin: 0 0 14px; border-radius: 2px; }
+.toc-box::before { content: ''; position: absolute; inset: -8px; z-index: -2; background: var(--cover) center 30% / cover no-repeat; filter: blur(2.5px); }
+.toc-box::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, var(--paper) 0%, color-mix(in srgb, var(--paper) 82%, transparent) 45%, color-mix(in srgb, var(--paper) 35%, transparent) 100%); }
+.toc-box .chapters { margin-bottom: 6px; }
+.toc-box .chapters li { border-bottom-color: color-mix(in srgb, var(--rule) 70%, transparent); }

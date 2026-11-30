@@ -74,10 +74,12 @@
             <a class="btn btn-read" href="${readHref}">${readText}</a>
             <button class="btn btn-more" data-toggle="${b.id}" aria-expanded="${isOpen}" aria-controls="m-${b.id}">${isOpen ? '접기' : '차례 보기'}</button>
           </div>
-          <div class="more" id="m-${b.id}" style="--cover: url('${b.cover}')" ${isOpen ? '' : 'hidden'}>
+          <div class="more" id="m-${b.id}" ${isOpen ? '' : 'hidden'}>
             <div>
-              <h4>차례</h4>
-              <ol class="chapters">${b.chapterTitles.map((c) => `<li>${esc(c)}</li>`).join('')}</ol>
+              <div class="toc-box" style="--cover: url('${b.cover}')">
+                <h4>차례</h4>
+                <ol class="chapters">${b.chapterTitles.map((c) => `<li>${esc(c)}</li>`).join('')}</ol>
+              </div>
               ${b.note ? `<h4>작가의 말</h4><p class="note">${esc(b.note)}</p>` : ''}
               <div class="tags">${b.tags.map((t) => `<button data-tag="${esc(t)}" aria-pressed="${tag === t}">#${esc(t)}</button>`).join('')}</div>
               <button class="share" data-share="${b.id}">링크 복사</button>
