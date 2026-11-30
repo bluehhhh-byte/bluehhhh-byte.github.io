@@ -113,9 +113,11 @@
 .note { margin: 0 0 14px; font-size: 0.93rem; color: var(--ink-2); line-height: 1.8; }
 
 
-/* 차례 뒤에만 표지를 깐다 — 살짝 흐리게, 글자 쪽(왼쪽)은 종이색으로 덮고 오른쪽으로 갈수록 표지가 보이게 */
-.toc-box { position: relative; isolation: isolate; overflow: hidden; padding: 16px 16px 8px; margin: 0 0 14px; border-radius: 2px; }
-.toc-box::before { content: ''; position: absolute; inset: -8px; z-index: -2; background: var(--cover) center 30% / cover no-repeat; filter: blur(2.5px); }
-.toc-box::after { content: ''; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, var(--paper) 0%, color-mix(in srgb, var(--paper) 82%, transparent) 45%, color-mix(in srgb, var(--paper) 35%, transparent) 100%); }
+/* 차례 뒤에만 표지를 깐다 — 살짝 흐리게, 글자 쪽(왼쪽)은 종이색으로 덮고 오른쪽으로 갈수록 표지가 보이게
+   (모바일 구형 브라우저 호환: inset·color-mix 대신 top/left/right/bottom·rgba) */
+.toc-box { position: relative; z-index: 0; overflow: hidden; padding: 16px 16px 8px; margin: 0 0 14px; border-radius: 2px; }
+.toc-box .cover-bg { position: absolute; top: -8px; left: -8px; right: -8px; bottom: -8px; z-index: -2; background-position: center 30%; background-size: cover; background-repeat: no-repeat; -webkit-filter: blur(2.5px); filter: blur(2.5px); }
+.toc-box .cover-veil { position: absolute; top: 0; left: 0; right: 0; bottom: 0; z-index: -1; background: linear-gradient(90deg, rgba(246, 241, 231, 1) 0%, rgba(246, 241, 231, 0.82) 45%, rgba(246, 241, 231, 0.35) 100%); }
+:root[data-theme="ink"] .toc-box .cover-veil { background: linear-gradient(90deg, rgba(21, 19, 15, 1) 0%, rgba(21, 19, 15, 0.82) 45%, rgba(21, 19, 15, 0.35) 100%); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="paper"]) .toc-box .cover-veil { background: linear-gradient(90deg, rgba(21, 19, 15, 1) 0%, rgba(21, 19, 15, 0.82) 45%, rgba(21, 19, 15, 0.35) 100%); } }
 .toc-box .chapters { margin-bottom: 6px; }
-.toc-box .chapters li { border-bottom-color: color-mix(in srgb, var(--rule) 70%, transparent); }

@@ -76,7 +76,9 @@
           </div>
           <div class="more" id="m-${b.id}" ${isOpen ? '' : 'hidden'}>
             <div>
-              <div class="toc-box" style="--cover: url('${b.cover}')">
+              <div class="toc-box">
+                <span class="cover-bg" aria-hidden="true" style="background-image: url('${b.cover}')"></span>
+                <span class="cover-veil" aria-hidden="true"></span>
                 <h4>차례</h4>
                 <ol class="chapters">${b.chapterTitles.map((c) => `<li>${esc(c)}</li>`).join('')}</ol>
               </div>
