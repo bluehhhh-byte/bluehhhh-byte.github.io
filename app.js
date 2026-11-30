@@ -1,5 +1,5 @@
 /* 습작들 — 차례로 여는 문집. 데이터: books.js(작품) + book-stats.js(읽기·듣기 시간, 첫 문장, 장 제목 — tools/build-pages.mjs가 만듦)
-   무음 원칙: 소리는 리더에서만. 19 작품도 함께 보여 준다(작은 19 표시만) */
+   무음 원칙: 소리는 리더에서만. 19 작품도 구분 없이 함께 보여 준다 */
 (() => {
   'use strict';
   const STATS = window.BOOK_STATS || {};
@@ -58,7 +58,6 @@
     const pr = progress(b);
     const meta = [b.format, b.genre, `${b.chapters}장`, b.read ? `읽기 ${b.read}분` : '', b.listen ? `듣기 ${b.listen}분` : '']
       .filter(Boolean).map((m) => `<span>${esc(m)}</span>`).join('') +
-      (b.adult ? '<span class="age" title="19세 이상">19</span>' : '') +
       (pr && pr.done ? '<span class="done">다 읽음</span>' : '') +
       (pr && !pr.done ? `<span class="done">${pr.pct}% 읽음</span>` : '');
     const readHref = pr && pr.done ? b.url + '?restart=1' : b.url;

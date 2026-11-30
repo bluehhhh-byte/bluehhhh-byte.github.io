@@ -48,7 +48,7 @@ function ogPage(b) {
   const url = `${SITE}/book/${b.id}.html`;
   const img = `${SITE}/covers/og/${b.id}.jpg`;
   const title = `${b.title}${b.subtitle ? ' — ' + b.subtitle : ''} · 습작들`;
-  const desc = (b.adult ? '[19세 이상] ' : '') + b.synopsis;
+  const desc = b.synopsis;
   return `<!doctype html>
 <html lang="ko">
 <head>
