@@ -62,7 +62,8 @@
   .works { list-style: none; margin: 0; padding: 0; }
   .work { border-bottom: 1px solid var(--rule); padding: 30px 0 28px; display: grid; grid-template-columns: 48px 1fr; gap: 0 12px; }
   .num { font-family: var(--display); font-weight: 300; font-size: 1.8rem; color: var(--muted); line-height: 1; padding-top: 6px; }
-  .work h3 { font-family: var(--display); font-weight: 600; font-size: 1.6rem; margin: 0; line-height: 1.3; }
+  .work h3 { font-family: var(--display); font-weight: 600; font-size: clamp(1.1rem, 5vw, 1.6rem); margin: 0; line-height: 1.3; white-space: nowrap; }
+  .work h3 small { white-space: normal; }
   .work h3 small { display: block; font-family: var(--serif); font-weight: 400; font-size: 0.95rem; color: var(--ink-2); margin-top: 2px; }
   .meta { font-family: var(--sans); font-size: 0.78rem; color: var(--muted); margin: 12px 0 0; display: flex; flex-wrap: wrap; gap: 2px 10px; }
   .meta span { white-space: nowrap; }
@@ -76,15 +77,17 @@
   .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border-radius: 4px; font-size: 0.92rem; font-weight: 600; text-decoration: none; cursor: pointer; border: 1px solid var(--ink); }
   .btn-read { background: none; color: var(--ink); border: 1px solid var(--ink); }
   .btn-more { background: none; color: var(--ink-2); border: 0; text-decoration: underline; text-underline-offset: 4px; padding: 0 6px; }
-  .more { margin-top: 14px; padding: 14px 0 0; border-top: 1px dotted var(--rule); display: grid; grid-template-columns: 1fr; gap: 14px; }
+  .more { position: relative; isolation: isolate; overflow: hidden; margin-top: 14px; padding: 18px 16px 10px; border-top: 1px dotted var(--rule); display: grid; grid-template-columns: 1fr; gap: 14px; }
+  /* 표지를 흐리게 깔아 차례·작가의 말 뒤 배경으로 */
+  .more::before { content: ''; position: absolute; inset: -40px; z-index: -1; background: var(--cover) center / cover no-repeat; filter: blur(9px) saturate(1.1); opacity: 0.3; transform: scale(1.06); }
+  .more::after { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--paper); opacity: 0.55; }
   .more[hidden] { display: none; }
-  .more img { width: 72px; height: auto; aspect-ratio: 2/3; object-fit: cover; border-radius: 1px; border: 1px solid rgba(0,0,0,0.08); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
   .more h4 { font-family: var(--sans); font-size: 0.72rem; letter-spacing: 0.3em; color: var(--muted); margin: 0 0 6px; }
   .chapters { margin: 0 0 12px; padding: 0; list-style: none; counter-reset: ch; font-size: 0.92rem; }
   .chapters li { counter-increment: ch; padding: 3px 0; border-bottom: 1px dotted var(--rule); }
   .chapters li::before { content: counter(ch) '. '; color: var(--muted); font-family: var(--sans); font-size: 0.8rem; }
-  .tags { display: flex; flex-wrap: wrap; gap: 4px 8px; margin: 4px 0 8px; font-family: var(--sans); }
-  .tags button { font-size: 0.8rem; background: none; border: 0; color: var(--accent); padding: 4px 2px; min-height: 44px; cursor: pointer; }
+  .tags { display: flex; flex-wrap: wrap; gap: 0 10px; margin: 2px 0 6px; font-family: var(--sans); }
+  .tags button { font-size: 0.8rem; background: none; border: 0; color: var(--accent); padding: 2px 2px; min-height: 30px; line-height: 1.3; cursor: pointer; }
   .share { font-family: var(--sans); font-size: 0.82rem; color: var(--muted); background: none; border: 0; text-decoration: underline; cursor: pointer; min-height: 44px; padding: 0; }
   .thumb { display: none; }
 
@@ -101,11 +104,9 @@
     .work { grid-template-columns: 76px 1fr 104px; gap: 0 18px; }
     .num { font-size: 2.5rem; }
     .thumb { display: block; width: 96px; height: auto; aspect-ratio: 2/3; align-self: start; object-fit: cover; justify-self: end; border-radius: 1px; border: 1px solid rgba(0,0,0,0.08); box-shadow: 0 1px 3px rgba(0,0,0,0.08); grid-column: 3; grid-row: 1; }
-    .more img { display: none; }
-    .more { grid-template-columns: 1fr; }
   }
 
-/* 책머리에 · 작가의 말 · 다음 한 편 */
+/* 책머리에 · 작가의 말 */
 .preface { margin: 14px 0 0; font-size: 0.95rem; color: var(--ink-2); }
 .preface summary { cursor: pointer; font-family: var(--sans); font-size: 0.85rem; color: var(--accent); min-height: 44px; display: inline-flex; align-items: center; list-style: none; }
 .preface summary::-webkit-details-marker { display: none; }
@@ -113,6 +114,6 @@
 .preface[open] summary::before { content: '－ '; }
 .preface p { margin: 4px 0 0; max-width: 32em; padding-left: 14px; border-left: 1px solid var(--rule); }
 .note { margin: 0 0 14px; font-size: 0.93rem; color: var(--ink-2); line-height: 1.8; }
-.next { margin: 12px 0 0; font-size: 0.9rem; color: var(--ink-2); line-height: 1.7; }
-.next span { display: block; font-family: var(--sans); font-size: 0.72rem; letter-spacing: 0.3em; color: var(--muted); }
-.next a { color: var(--accent); font-weight: 700; text-decoration: none; overflow-wrap: anywhere; display: inline-flex; align-items: center; min-height: 44px; }
+
+:root[data-theme="ink"] .more::before { opacity: 0.75; } :root[data-theme="ink"] .more::after { opacity: 0.45; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="paper"]) .more::before { opacity: 0.75; } :root:not([data-theme="paper"]) .more::after { opacity: 0.45; } }

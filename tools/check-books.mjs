@@ -59,9 +59,7 @@ for (const [i, book] of books.entries()) {
     if ('subtitle' in book && typeof book.subtitle !== 'string') issue(errors, i, 'subtitle은 문자열이어야 합니다.');
     if ('adult' in book && typeof book.adult !== 'boolean') issue(errors, i, 'adult는 boolean이어야 합니다.');
     if ('note' in book && (typeof book.note !== 'string' || !book.note.trim())) issue(errors, i, 'note(작가의 말)는 비어 있지 않은 문자열이어야 합니다.');
-    if ('next' in book && !(book.next && typeof book.next.id === 'string' && books.some((b) => b.id === book.next.id) && book.next.id !== book.id && typeof book.next.line === 'string')) issue(errors, i, 'next는 { id: 다른 작품 id, line: 문구 } 형식이어야 합니다.');
     for (const field of ['id', 'key', 'url']) if (field in book) duplicateCheck(field, book[field], i);
-    if (book.audio === true && Array.isArray(book.tags) && !book.tags.includes('오디오북')) issue(warnings, i, "audio가 true인 작품의 tags에 '오디오북'을 권장합니다.");
   }
   if (errors.length === start) console.log(`✓ ${book?.title ?? `${i + 1}번 작품`}${warnings.some(w => w.startsWith(`  ${i + 1}번 작품:`)) ? ' (경고)' : ''}`);
   else console.log(`✗ ${book?.title ?? `${i + 1}번 작품`}`);

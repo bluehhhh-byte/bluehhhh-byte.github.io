@@ -53,13 +53,6 @@
       <span>${esc(last.p.where)} · ${last.p.pct}%</span><a href="${last.b.url}">이어 읽기 →</a></div>` : '';
   }
 
-  // 다 읽은 뒤 이어 읽을 한 편 — 작가가 고른 연결(books.js next)
-  function nextLine(b) {
-    const n = b.next && BOOKS.find((x) => x.id === b.next.id);
-    if (!n) return '';
-    return `<p class="next"><span>다음 한 편</span> ${esc(b.next.line)} <a href="#${n.id}">「${esc(n.title)}」 →</a></p>`;
-  }
-
   function work(b, i) {
     const isOpen = open.has(b.id);
     const pr = progress(b);
@@ -81,14 +74,11 @@
             <a class="btn btn-read" href="${readHref}">${readText}</a>
             <button class="btn btn-more" data-toggle="${b.id}" aria-expanded="${isOpen}" aria-controls="m-${b.id}">${isOpen ? '접기' : '차례 보기'}</button>
           </div>
-          ${pr && pr.done && !isOpen ? nextLine(b) : ''}
-          <div class="more" id="m-${b.id}" ${isOpen ? '' : 'hidden'}>
-            <img src="${b.cover}" alt="「${esc(b.title)}」 표지" width="600" height="900" loading="lazy">
+          <div class="more" id="m-${b.id}" style="--cover: url('${b.cover}')" ${isOpen ? '' : 'hidden'}>
             <div>
               <h4>차례</h4>
               <ol class="chapters">${b.chapterTitles.map((c) => `<li>${esc(c)}</li>`).join('')}</ol>
               ${b.note ? `<h4>작가의 말</h4><p class="note">${esc(b.note)}</p>` : ''}
-              ${nextLine(b)}
               <div class="tags">${b.tags.map((t) => `<button data-tag="${esc(t)}" aria-pressed="${tag === t}">#${esc(t)}</button>`).join('')}</div>
               <button class="share" data-share="${b.id}">링크 복사</button>
             </div>
