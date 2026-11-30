@@ -76,9 +76,9 @@
   .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px; border-radius: 4px; font-size: 0.92rem; font-weight: 600; text-decoration: none; cursor: pointer; border: 1px solid var(--ink); }
   .btn-read { background: none; color: var(--ink); border: 1px solid var(--ink); }
   .btn-more { background: none; color: var(--ink-2); border: 0; text-decoration: underline; text-underline-offset: 4px; padding: 0 6px; }
-  .more { margin-top: 14px; padding: 14px 0 0; border-top: 1px dotted var(--rule); display: grid; grid-template-columns: 92px 1fr; gap: 16px; }
+  .more { margin-top: 14px; padding: 14px 0 0; border-top: 1px dotted var(--rule); display: grid; grid-template-columns: 1fr; gap: 14px; }
   .more[hidden] { display: none; }
-  .more img { width: 92px; height: auto; aspect-ratio: 2/3; object-fit: cover; border-radius: 1px; border: 1px solid rgba(0,0,0,0.08); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+  .more img { width: 72px; height: auto; aspect-ratio: 2/3; object-fit: cover; border-radius: 1px; border: 1px solid rgba(0,0,0,0.08); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
   .more h4 { font-family: var(--sans); font-size: 0.72rem; letter-spacing: 0.3em; color: var(--muted); margin: 0 0 6px; }
   .chapters { margin: 0 0 12px; padding: 0; list-style: none; counter-reset: ch; font-size: 0.92rem; }
   .chapters li { counter-increment: ch; padding: 3px 0; border-bottom: 1px dotted var(--rule); }
@@ -104,3 +104,15 @@
     .more img { display: none; }
     .more { grid-template-columns: 1fr; }
   }
+
+/* 책머리에 · 작가의 말 · 다음 한 편 */
+.preface { margin: 14px 0 0; font-size: 0.95rem; color: var(--ink-2); }
+.preface summary { cursor: pointer; font-family: var(--sans); font-size: 0.85rem; color: var(--accent); min-height: 44px; display: inline-flex; align-items: center; list-style: none; }
+.preface summary::-webkit-details-marker { display: none; }
+.preface summary::before { content: '＋ '; }
+.preface[open] summary::before { content: '－ '; }
+.preface p { margin: 4px 0 0; max-width: 32em; padding-left: 14px; border-left: 1px solid var(--rule); }
+.note { margin: 0 0 14px; font-size: 0.93rem; color: var(--ink-2); line-height: 1.8; }
+.next { margin: 12px 0 0; font-size: 0.9rem; color: var(--ink-2); line-height: 1.7; }
+.next span { display: block; font-family: var(--sans); font-size: 0.72rem; letter-spacing: 0.3em; color: var(--muted); }
+.next a { color: var(--accent); font-weight: 700; text-decoration: none; overflow-wrap: anywhere; display: inline-flex; align-items: center; min-height: 44px; }
