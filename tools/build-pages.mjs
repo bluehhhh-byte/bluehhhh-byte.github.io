@@ -9,11 +9,12 @@ import { spawnSync } from 'node:child_process';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
 const SITE = 'https://bluehhhh-byte.github.io';
+const LIB = path.join(ROOT, 'books'); // 서재 본체는 /books/ 아래. 공유 미리보기 book/{id}.html은 사이트 루트에 둔다(예전 링크 유지)
 const CHARS_PER_MIN = 500;
 const MALE_RATE = 1.3;
 
 const ctx = { window: {} };
-vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'books.js'), 'utf8'), ctx);
+vm.runInNewContext(fs.readFileSync(path.join(LIB, 'books.js'), 'utf8'), ctx);
 const BOOKS = ctx.window.BOOKS;
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -46,7 +47,7 @@ async function listenMinutes(b) {
 
 function ogPage(b) {
   const url = `${SITE}/book/${b.id}.html`;
-  const img = `${SITE}/covers/og/${b.id}.jpg`;
+  const img = `${SITE}/books/covers/og/${b.id}.jpg`;
   const title = `${b.title}${b.subtitle ? ' — ' + b.subtitle : ''} · 습작들`;
   const desc = b.synopsis;
   return `<!doctype html>
@@ -66,11 +67,11 @@ function ogPage(b) {
 <meta property="og:image:width" content="600">
 <meta property="og:image:height" content="900">
 <meta name="twitter:card" content="summary">
-<meta http-equiv="refresh" content="0; url=/#${b.id}">
+<meta http-equiv="refresh" content="0; url=/books/#${b.id}">
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#070a16;color:#e8e2d2;font-family:sans-serif}a{color:#f2dca3}</style>
 </head>
-<body><p><a href="/#${b.id}">「${esc(b.title)}」 서재에서 보기</a></p>
-<script>location.replace('/#${b.id}');</script>
+<body><p><a href="/books/#${b.id}">「${esc(b.title)}」 서재에서 보기</a></p>
+<script>location.replace('/books/#${b.id}');</script>
 </body>
 </html>
 `;
@@ -78,16 +79,16 @@ function ogPage(b) {
 
 const stats = {};
 fs.mkdirSync(path.join(ROOT, 'book'), { recursive: true });
-fs.mkdirSync(path.join(ROOT, 'covers', 'og'), { recursive: true });
+fs.mkdirSync(path.join(LIB, 'covers', 'og'), { recursive: true });
 for (const b of BOOKS) {
   const [info, listen] = await Promise.all([readInfo(b), listenMinutes(b)]);
   const read = info.read;
   stats[b.id] = { read, listen, firstLine: info.firstLine, chapters: info.chapters };
   fs.writeFileSync(path.join(ROOT, 'book', `${b.id}.html`), ogPage(b));
-  const src = path.join(ROOT, b.cover), dst = path.join(ROOT, 'covers', 'og', `${b.id}.jpg`);
+  const src = path.join(LIB, b.cover), dst = path.join(LIB, 'covers', 'og', `${b.id}.jpg`);
   const py = spawnSync('python', ['-c', 'import sys;from PIL import Image;Image.open(sys.argv[1]).convert("RGB").save(sys.argv[2],"JPEG",quality=85)', src, dst]);
   if (py.status !== 0) throw new Error(`${b.title}: 표지 JPG 변환 실패 ${py.stderr}`);
   console.log(`✓ ${b.title}: 읽기 ${read}분${listen ? ` · 듣기 ${listen}분` : ''} · “${info.firstLine}” · ${info.chapters.length}장`);
 }
-fs.writeFileSync(path.join(ROOT, 'book-stats.js'),
+fs.writeFileSync(path.join(LIB, 'book-stats.js'),
   `// tools/build-pages.mjs가 만든 파일 — 손으로 고치지 말 것\nwindow.BOOK_STATS = ${JSON.stringify(stats, null, 2)};\n`);

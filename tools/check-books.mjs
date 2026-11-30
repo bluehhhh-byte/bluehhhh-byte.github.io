@@ -7,7 +7,8 @@ import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const booksPath = path.join(root, 'books.js');
+const lib = path.join(root, 'books'); // 서재 본체 폴더
+const booksPath = path.join(lib, 'books.js');
 const online = process.argv.includes('--online');
 const errors = [];
 const warnings = [];
@@ -50,7 +51,7 @@ for (const [i, book] of books.entries()) {
     if ('url' in book && (typeof book.url !== 'string' || !book.url.startsWith('/') || !book.url.endsWith('/'))) issue(errors, i, "url은 '/'로 시작하고 끝나야 합니다.");
     if ('cover' in book) {
       if (typeof book.cover !== 'string' || !book.cover.startsWith('covers/') || path.isAbsolute(book.cover) || book.cover.split(/[\\/]/).includes('..')) issue(errors, i, 'cover는 covers/ 아래 경로여야 합니다.');
-      else if (!fs.existsSync(path.join(root, book.cover)) || !fs.statSync(path.join(root, book.cover)).isFile()) issue(errors, i, `표지 파일이 없습니다: ${book.cover}`);
+      else if (!fs.existsSync(path.join(lib, book.cover)) || !fs.statSync(path.join(lib, book.cover)).isFile()) issue(errors, i, `표지 파일이 없습니다: ${book.cover}`);
     }
     if ('key' in book && (typeof book.key !== 'string' || !book.key.endsWith('_progress_v1'))) issue(errors, i, "key는 '_progress_v1'로 끝나야 합니다.");
     if ('tags' in book && (!Array.isArray(book.tags) || book.tags.some(tag => typeof tag !== 'string'))) issue(errors, i, 'tags는 문자열 배열이어야 합니다.');
