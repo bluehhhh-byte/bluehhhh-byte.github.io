@@ -83,6 +83,7 @@
   .chapters { margin: 0 0 12px; padding: 0; list-style: none; counter-reset: ch; font-size: 0.92rem; }
   .chapters li { counter-increment: ch; padding: 3px 0; border-bottom: 1px dotted var(--rule); }
   .chapters li::before { content: counter(ch) '. '; color: var(--muted); font-family: var(--sans); font-size: 0.8rem; }
+  .chapters a { color: inherit; text-decoration: none; } .chapters a:hover, .chapters a:focus-visible { color: var(--accent, inherit); text-decoration: underline; text-underline-offset: 3px; }
   .tags { display: flex; flex-wrap: wrap; gap: 0 10px; margin: 2px 0 6px; font-family: var(--sans); }
   .tags button { font-size: 0.8rem; background: none; border: 0; color: var(--accent); padding: 2px 2px; min-height: 30px; line-height: 1.3; cursor: pointer; }
   .share { font-family: var(--sans); font-size: 0.82rem; color: var(--muted); background: none; border: 0; text-decoration: underline; cursor: pointer; min-height: 44px; padding: 0; }

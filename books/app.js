@@ -80,7 +80,7 @@
                 <span class="cover-bg" aria-hidden="true" style="background-image: url('${b.cover}')"></span>
                 <span class="cover-veil" aria-hidden="true"></span>
                 <h4>차례</h4>
-                <ol class="chapters">${b.chapterTitles.map((c) => `<li>${esc(c)}</li>`).join('')}</ol>
+                <ol class="chapters">${b.chapterTitles.map((c, ci) => `<li><a href="${b.url}?ch=${ci + 1}">${esc(c)}</a></li>`).join('')}</ol>
               </div>
               ${b.note ? `<h4>작가의 말</h4><p class="note">${esc(b.note)}</p>` : ''}
               <div class="tags">${b.tags.map((t) => `<button data-tag="${esc(t)}" aria-pressed="${tag === t}">#${esc(t)}</button>`).join('')}</div>
@@ -123,6 +123,8 @@
     $('themeBtn').setAttribute('aria-pressed', String(ink));
   }
   applyTheme(store.get('library_theme_v1'));
+  // 모든 작품에 오디오북이 있으면 '오디오북' 거르기는 의미가 없어 숨긴다
+  if (BOOKS.every((b) => b.audio)) document.querySelectorAll('[data-fast="audio"]').forEach((c) => { c.hidden = true; });
   $('themeBtn').addEventListener('click', () => {
     const next = $('themeBtn').getAttribute('aria-pressed') === 'true' ? 'paper' : 'ink';
     store.set('library_theme_v1', next);
