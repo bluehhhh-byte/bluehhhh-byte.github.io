@@ -1,8 +1,8 @@
 // tools/build-pages.mjs가 만든 파일 — 손으로 고치지 말 것
 window.BOOK_STATS = {
   "tuning": {
-    "read": 19,
-    "listen": 33,
+    "read": 20,
+    "listen": 34,
     "firstLine": "창에 빗줄기. 장마 첫날.",
     "chapters": [
       "어른처럼",
