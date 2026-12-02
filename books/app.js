@@ -1,11 +1,15 @@
-/* 습작들 — 차례로 여는 문집. 데이터: books.js(작품) + book-stats.js(읽기·듣기 시간, 첫 문장, 장 제목 — tools/build-pages.mjs가 만듦)
-   무음 원칙: 소리는 리더에서만. 19 작품도 구분 없이 함께 보여 준다 */
+/* 습작들 — 서재. 데이터: books.js(작품, LIBRARY_NOW) + book-stats.js(읽기·듣기 시간, 첫 문장, 장 제목 — tools/build-pages.mjs가 만듦)
+   머리의 "지금 서재" 태그 묶음은 작품 데이터(format·genre·themes)에서 저절로 만든다 — 새 작품을 넣으면 바뀐다.
+   "작품에 대해 묻기"는 Cloudflare Worker(tools/ask-worker)를 거쳐 Gemini가 서재 작품에 대해서만 답한다. */
 (() => {
   'use strict';
+  // 질문 창 서버 (tools/ask-worker를 배포한 주소)
+  const ASK_ENDPOINT = 'https://shelf-ask.seupjakdeul.workers.dev/ask';
+
   const STATS = window.BOOK_STATS || {};
   const BOOKS = (window.BOOKS || []).map((b) => {
     const s = STATS[b.id] || {};
-    return { ...b, first: b.firstLine || s.firstLine || '', chapterTitles: s.chapters || [], read: s.read, listen: s.listen };
+    return { ...b, themes: b.themes || [], first: b.firstLine || s.firstLine || '', chapterTitles: s.chapters || [], read: s.read, listen: s.listen };
   });
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -13,6 +17,8 @@
     get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
     set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   };
+  const fmtClass = (f) => (f === '단편 시나리오' ? 'fmt-script' : 'fmt-novel');
+  const dateText = (y) => String(y || '').split('.').map((p) => p.trim()).filter(Boolean).join('. ') + (String(y || '').split('.').length > 1 ? '.' : '');
 
   // 리더가 남긴 진도 {chapterTitle, pageIndex, totalPages, updatedAt} — 끝 페이지에 닿으면 finishedAt
   function progress(b) {
@@ -24,24 +30,31 @@
     } catch (e) { return null; }
   }
 
-  let query = '';
-  let fast = { audio: false, format: null };
-  let tag = null;
+  let filter = null; // { kind: 'format'|'genre'|'theme'|'tag', value }
   const open = new Set();
 
-  function visible() {
-    const q = query.replace(/\s+/g, '').toLowerCase();
-    return BOOKS.filter((b) => {
-      if (fast.audio && !b.audio) return false;
-      if (fast.format === 'novel' && b.format !== '단편소설') return false;
-      if (fast.format === 'script' && b.format !== '단편 시나리오') return false;
-      if (tag && !b.tags.includes(tag)) return false;
-      if (q) {
-        const hay = [b.title, b.subtitle, b.first, b.synopsis, b.genre, b.format, ...b.tags, ...b.chapterTitles].join(' ').replace(/\s+/g, '').toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-      return true;
-    });
+  function matches(b, f) {
+    if (!f) return true;
+    if (f.kind === 'format') return b.format === f.value;
+    if (f.kind === 'genre') return b.genre === f.value;
+    if (f.kind === 'theme') return b.themes.includes(f.value);
+    return b.tags.includes(f.value);
+  }
+  const visible = () => BOOKS.filter((b) => matches(b, filter));
+
+  // 머리: 작품 수·마지막 완성일, 요즘 쓰는 글, 지금 서재(형식·장르·주제 태그)
+  function renderHead() {
+    const latest = BOOKS.map((b) => b.year).filter(Boolean).sort().pop();
+    $('libStatus').textContent = `작품 ${BOOKS.length}편 · 마지막 완성 ${dateText(latest)}`;
+    $('now').textContent = window.LIBRARY_NOW || '';
+    const count = (arr) => arr.reduce((m, v) => m.set(v, (m.get(v) || 0) + 1), new Map());
+    const chips = (kind, map, cls = '') => [...map.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ko'))
+      .map(([v, n]) => `<button class="tag ${cls}" data-filter="${kind}" data-value="${esc(v)}" aria-pressed="${!!(filter && filter.kind === kind && filter.value === v)}">${kind === 'theme' ? '#' : ''}${esc(v)}<small>${n}</small></button>`).join('');
+    const formats = count(BOOKS.map((b) => b.format));
+    $('shelf').innerHTML = `
+      <div class="shelf-row"><span class="shelf-label">형식</span>${[...formats.entries()].map(([v, n]) => `<button class="tag fmt-tag ${fmtClass(v)}" data-filter="format" data-value="${esc(v)}" aria-pressed="${!!(filter && filter.kind === 'format' && filter.value === v)}">${esc(v)}<small>${n}</small></button>`).join('')}</div>
+      <div class="shelf-row"><span class="shelf-label">장르</span>${chips('genre', count(BOOKS.map((b) => b.genre)))}</div>
+      <div class="shelf-row"><span class="shelf-label">주제</span>${chips('theme', count(BOOKS.flatMap((b) => b.themes)))}</div>`;
   }
 
   function renderResume() {
@@ -56,16 +69,17 @@
   function work(b, i) {
     const isOpen = open.has(b.id);
     const pr = progress(b);
-    const meta = [b.format, b.genre, `${b.chapters}장`, b.read ? `읽기 ${b.read}분` : '', b.listen ? `듣기 ${b.listen}분` : '']
+    const meta = [b.genre, `${b.chapters}장`, b.read ? `읽기 ${b.read}분` : '', b.listen ? `듣기 ${b.listen}분` : '']
       .filter(Boolean).map((m) => `<span>${esc(m)}</span>`).join('') +
       (pr && pr.done ? '<span class="done">다 읽음</span>' : '') +
       (pr && !pr.done ? `<span class="done">${pr.pct}% 읽음</span>` : '');
     const readHref = pr && pr.done ? b.url + '?restart=1' : b.url;
     const readText = pr && pr.done ? '처음부터 다시' : pr ? '이어 읽기' : '읽기';
     return `
-      <li class="work ${isOpen ? 'open' : ''}" id="w-${b.id}">
+      <li class="work ${fmtClass(b.format)} ${isOpen ? 'open' : ''}" id="w-${b.id}">
         <div class="num" aria-hidden="true">${String(i + 1).padStart(2, '0')}</div>
         <div>
+          <p class="stamp"><span class="fmt ${fmtClass(b.format)}">${esc(b.format)}</span><time>${esc(dateText(b.year))} 완성</time></p>
           <h3>${esc(b.title)}${b.subtitle ? `<small>${esc(b.subtitle)}</small>` : ''}</h3>
           ${b.first ? `<p class="first">${esc(b.first)}</p>` : ''}
           <p class="syn">${esc(b.synopsis)}</p>
@@ -76,14 +90,10 @@
           </div>
           <div class="more" id="m-${b.id}" ${isOpen ? '' : 'hidden'}>
             <div>
-              <div class="toc-box">
-                <span class="cover-bg" aria-hidden="true" style="background-image: url('${b.cover}')"></span>
-                <span class="cover-veil" aria-hidden="true"></span>
-                <h4>차례</h4>
-                <ol class="chapters">${b.chapterTitles.map((c, ci) => `<li><a href="${b.url}?ch=${ci + 1}">${esc(c)}</a></li>`).join('')}</ol>
-              </div>
+              <h4>차례</h4>
+              <ol class="chapters">${b.chapterTitles.map((c, ci) => `<li><a href="${b.url}?ch=${ci + 1}">${esc(c)}</a></li>`).join('')}</ol>
               ${b.note ? `<h4>작가의 말</h4><p class="note">${esc(b.note)}</p>` : ''}
-              <div class="tags">${b.tags.map((t) => `<button data-tag="${esc(t)}" aria-pressed="${tag === t}">#${esc(t)}</button>`).join('')}</div>
+              <div class="tags">${[...b.themes.map((t) => ['theme', t]), ...b.tags.map((t) => ['tag', t])].map(([k, t]) => `<button data-filter="${k}" data-value="${esc(t)}" aria-pressed="${!!(filter && filter.kind === k && filter.value === t)}">#${esc(t)}</button>`).join('')}</div>
               <button class="share" data-share="${b.id}">링크 복사</button>
             </div>
           </div>
@@ -93,12 +103,13 @@
   }
 
   function render() {
+    renderHead();
     renderResume();
     const list = visible();
     $('works').innerHTML = list.length ? list.map(work).join('')
-      : '<li class="empty">찾는 작품이 없어요. <button class="share" data-reset>모두 보기</button></li>';
-    $('activeTag').innerHTML = tag ? `<span class="active-tag">#${esc(tag)} 작품만 <button data-untag aria-label="태그 해제">✕</button></span>` : '';
-    $('live').textContent = (query || tag || fast.audio || fast.format) ? `작품 ${list.length}편` : '';
+      : '<li class="empty">해당하는 작품이 없어요. <button class="share" data-reset>모두 보기</button></li>';
+    $('activeTag').innerHTML = filter ? `<span class="active-tag">${filter.kind === 'theme' || filter.kind === 'tag' ? '#' : ''}${esc(filter.value)} 작품만 <button data-untag aria-label="거르기 해제">✕</button></span>` : '';
+    $('live').textContent = filter ? `작품 ${list.length}편` : '';
   }
 
   // 작품 주소 /#id — 그 작품으로 가서 펼친다
@@ -106,9 +117,7 @@
     const id = decodeURIComponent(location.hash.slice(1));
     const b = BOOKS.find((x) => x.id === id);
     if (!b) return;
-    query = ''; tag = null; fast = { audio: false, format: null };
-    $('q').value = '';
-    document.querySelectorAll('[data-fast]').forEach((c) => c.setAttribute('aria-pressed', 'false'));
+    filter = null;
     open.add(id);
     render();
     const el = $('w-' + id);
@@ -123,22 +132,11 @@
     $('themeBtn').setAttribute('aria-pressed', String(ink));
   }
   applyTheme(store.get('library_theme_v1'));
-  // 모든 작품에 오디오북이 있으면 '오디오북' 거르기는 의미가 없어 숨긴다
-  if (BOOKS.every((b) => b.audio)) document.querySelectorAll('[data-fast="audio"]').forEach((c) => { c.hidden = true; });
   $('themeBtn').addEventListener('click', () => {
     const next = $('themeBtn').getAttribute('aria-pressed') === 'true' ? 'paper' : 'ink';
     store.set('library_theme_v1', next);
     applyTheme(next);
   });
-
-  $('findBtn').addEventListener('click', () => {
-    const f = $('finder');
-    f.hidden = !f.hidden;
-    $('findBtn').setAttribute('aria-expanded', String(!f.hidden));
-    if (!f.hidden) $('q').focus();
-  });
-  $('q').addEventListener('input', (e) => { query = e.target.value; render(); });
-  $('q').addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.target.value = ''; query = ''; render(); } });
 
   async function copyLink(id, btn) {
     const url = location.origin + '/book/' + encodeURIComponent(id) + '.html'; // 카톡 미리보기가 뜨는 주소 → 열면 /#id로 이동
@@ -147,7 +145,7 @@
   }
 
   document.addEventListener('click', (e) => {
-    const t = e.target.closest('[data-toggle],[data-tag],[data-untag],[data-fast],[data-share],[data-reset]');
+    const t = e.target.closest('[data-toggle],[data-filter],[data-untag],[data-share],[data-reset]');
     if (!t) return;
     if (t.dataset.toggle) {
       const id = t.dataset.toggle;
@@ -155,32 +153,61 @@
       render();
       const again = document.querySelector(`[data-toggle="${id}"]`);
       if (again) again.focus();
-    } else if (t.dataset.tag) {
-      tag = t.dataset.tag;
+    } else if (t.dataset.filter) {
+      const f = { kind: t.dataset.filter, value: t.dataset.value };
+      filter = filter && filter.kind === f.kind && filter.value === f.value ? null : f;
       render();
-      window.scrollTo({ top: $('works').offsetTop - 80 });
+      if (filter) window.scrollTo({ top: $('works').offsetTop - 80 });
       const un = document.querySelector('[data-untag]');
       if (un) un.focus();
-    } else if (t.hasAttribute('data-untag')) {
-      tag = null; render(); $('findBtn').focus();
-    } else if (t.dataset.fast) {
-      const k = t.dataset.fast;
-      if (k === 'audio') fast.audio = !fast.audio; else fast.format = fast.format === k ? null : k;
-      document.querySelectorAll('[data-fast]').forEach((c) =>
-        c.setAttribute('aria-pressed', String(c.dataset.fast === 'audio' ? fast.audio : fast.format === c.dataset.fast)));
-      render();
-      t.focus();
+    } else if (t.hasAttribute('data-untag') || t.hasAttribute('data-reset')) {
+      filter = null; render();
     } else if (t.dataset.share) {
       copyLink(t.dataset.share, t);
-    } else if (t.hasAttribute('data-reset')) {
-      query = ''; tag = null; fast = { audio: false, format: null }; $('q').value = '';
-      document.querySelectorAll('[data-fast]').forEach((c) => c.setAttribute('aria-pressed', 'false'));
-      render();
     }
   });
   window.addEventListener('hashchange', openFromHash);
   // 리더에서 돌아오면(bfcache) 진도 다시 읽기
   window.addEventListener('pageshow', (e) => { if (e.persisted) render(); });
+
+  // ---------- 작품에 대해 묻기 ----------
+  const askBook = $('askBook');
+  askBook.innerHTML = '<option value="">모든 작품</option>' + BOOKS.map((b) => `<option value="${esc(b.id)}">「${esc(b.title)}」</option>`).join('');
+  const history = []; // 바로 앞 문답 몇 개 — 이어 묻기용
+  let asking = false;
+
+  // 답에서 **굵게**와 줄바꿈만 살린다 (나머지는 글자 그대로)
+  const answerHtml = (text) => esc(text).replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>').split(/\n{2,}/).map((p) => `<p>${p.replace(/\n/g, '<br>')}</p>`).join('');
+
+  $('askForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const q = $('askQ').value.trim();
+    if (!q || asking) return;
+    asking = true;
+    $('askBtn').disabled = true;
+    const out = $('askA');
+    out.innerHTML = `<p class="ask-q">${esc(q)}</p><p class="ask-wait">작품을 다시 읽어 보는 중…</p>`;
+    try {
+      const res = await fetch(ASK_ENDPOINT, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ book: askBook.value, question: q, history: history.slice(-4) })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || '지금은 답할 수 없어요. 잠시 뒤에 다시 물어봐 주세요.');
+      out.innerHTML = `<p class="ask-q">${esc(q)}</p><div class="ask-text">${answerHtml(data.answer || '')}</div>`;
+      history.push({ q, a: data.answer || '' });
+      $('askQ').value = '';
+    } catch (err) {
+      out.innerHTML = `<p class="ask-q">${esc(q)}</p><p class="ask-err">${esc(err.message || '연결이 안 돼요. 잠시 뒤에 다시 물어봐 주세요.')}</p>`;
+    } finally {
+      asking = false;
+      $('askBtn').disabled = false;
+    }
+  });
+  $('askQ').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('askForm').requestSubmit(); }
+  });
 
   render();
   openFromHash();

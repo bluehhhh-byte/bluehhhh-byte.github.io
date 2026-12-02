@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="theme-color" content="#f6f1e7" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#15130f" media="(prefers-color-scheme: dark)" />
-  <meta name="description" content="습작들 — 단편소설·단편 시나리오를 차례로 모아 둔 작가의 문집. 첫 문장부터 읽어 보세요." />
+  <meta name="description" content="습작들 — 단편소설과 단편 시나리오를 모은 서재. 작품에 대해 무엇이든 물어볼 수 있어요." />
   <meta property="og:title" content="습작들" />
-  <meta property="og:description" content="단편소설·단편 시나리오를 차례로 모아 둔 작가의 문집. 첫 문장부터 읽어 보세요." />
+  <meta property="og:description" content="단편소설과 단편 시나리오를 모은 서재. 작품에 대해 무엇이든 물어볼 수 있어요." />
   <meta property="og:type" content="website" />
   <title>습작들</title>
   <!-- 저장된 테마를 그리기 전에 적용 (깜빡임 방지) -->
@@ -16,39 +16,39 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Serif+KR:wght@300;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-  <link rel="stylesheet" href="styles.css?v=20261202-audit" />
+  <link rel="stylesheet" href="styles.css?v=20261202-renew" />
 </head>
 <body>
 <div class="wrap">
   <div class="topline">
-    <span>작가의 문집 · 최종본</span>
+    <span id="libStatus"></span>
     <button class="theme-btn" id="themeBtn" aria-pressed="false">먹색 서재</button>
   </div>
 
   <header class="masthead">
-    <p class="kicker">단편소설 · 단편 시나리오</p>
     <h1>습작들</h1>
-    <p class="lede">짧은 이야기들. 첫 문장부터 읽어 보세요.</p>
-    <details class="preface">
-      <summary>책머리에</summary>
-      <p>이곳은 짧은 이야기들을 모아 둔 작은 문집입니다. 다섯 편 모두 노래에서 장 제목을 빌려 왔고, 모두 소리 내어 들을 수도 있습니다. 어디서부터 읽어도 괜찮습니다. 첫 문장이 마음에 걸리는 곳에서 시작해 주세요.</p>
-    </details>
+    <p class="now" id="now"></p>
+    <div class="shelf" id="shelf" aria-label="지금 서재의 장르와 주제"></div>
     <div id="resume"></div>
   </header>
+
+  <section class="ask" aria-labelledby="askTitle">
+    <h2 id="askTitle">작품에 대해 묻기</h2>
+    <p class="ask-hint">읽다가 이해가 안 된 장면, 인물의 마음, 숨은 연결… 이 서재의 작품에 대해서라면 무엇이든 물어보세요.</p>
+    <form id="askForm" class="ask-form">
+      <label class="sr" for="askBook">어느 작품</label>
+      <select id="askBook"></select>
+      <label class="sr" for="askQ">질문</label>
+      <textarea id="askQ" rows="2" maxlength="500" placeholder="예) 「조율」에서 경애는 왜 마지막 녹음에서 일부러 틀렸나요?"></textarea>
+      <button type="submit" id="askBtn">묻기</button>
+    </form>
+    <div id="askA" class="ask-answer" aria-live="polite"></div>
+  </section>
 
   <main>
     <div class="toc-head">
       <h2>차례</h2>
-      <button class="find-btn" id="findBtn" aria-expanded="false" aria-controls="finder">찾기</button>
-    </div>
-    <div id="finder" class="finder" hidden>
-      <label class="sr" for="q">작품 검색</label>
-      <input id="q" type="search" placeholder="제목, 첫 문장, 태그로 찾기" autocomplete="off">
-      <div class="chips" role="group" aria-label="빠른 필터">
-        <button class="chip" data-fast="audio" aria-pressed="false">오디오북</button>
-        <button class="chip" data-fast="novel" aria-pressed="false">소설</button>
-        <button class="chip" data-fast="script" aria-pressed="false">시나리오</button>
-      </div>
+      <span class="legend"><i class="fmt fmt-novel">단편소설</i><i class="fmt fmt-script">단편 시나리오</i></span>
     </div>
     <div id="activeTag"></div>
     <p id="live" class="sr" role="status" aria-live="polite"></p>
@@ -57,13 +57,13 @@
   </main>
 
   <footer class="foot">
-    습작들 · 소리 없는 서재
+    습작들
   </footer>
 </div>
 
 <!-- bump ?v= on every release (Pages max-age=600) -->
-<script src="book-stats.js?v=20261202-audit"></script>
-<script src="books.js?v=20261202-audit"></script>
-<script src="app.js?v=20261202-audit"></script>
+<script src="book-stats.js?v=20261202-renew"></script>
+<script src="books.js?v=20261202-renew"></script>
+<script src="app.js?v=20261202-renew"></script>
 </body>
 </html>

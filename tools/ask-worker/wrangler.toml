@@ -1,0 +1,21 @@
+# 습작들 "작품에 대해 묻기" Worker
+# 배포: npx wrangler@4 deploy   (이 폴더에서)
+# 키:   npx wrangler@4 secret put GEMINI_API_KEY   (값은 저장소에 두지 않는다)
+name = "shelf-ask"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+[vars]
+SITE = "https://bluehhhh-byte.github.io"
+MODEL = "gemini-flash-latest"
+FALLBACK_MODELS = "gemini-3.5-flash,gemini-3.5-flash-lite,gemini-flash-lite-latest"
+ROUTER_MODEL = "gemini-flash-lite-latest"
+
+# 같은 IP에서 1분에 6번까지
+[[ratelimits]]
+name = "ASK_LIMIT"
+namespace_id = "1001"
+
+  [ratelimits.simple]
+  limit = 6
+  period = 60
