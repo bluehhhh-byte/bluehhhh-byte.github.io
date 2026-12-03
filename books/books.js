@@ -14,6 +14,7 @@ window.BOOKS = [
     format: '단편 시나리오',
     chapters: 7,
     audio: true,
+    drama: true, // 오디오 드라마판(해설+인물별 목소리) 있음
     year: '2026.12.03',
     url: '/tuning/',
     cover: 'covers/tuning.webp',
@@ -50,6 +51,7 @@ window.BOOKS = [
     format: '단편 시나리오',
     chapters: 6,
     audio: true,
+    drama: true, // 오디오 드라마판(해설+인물별 목소리) 있음
     year: '2026.11.22',
     url: '/pink-on-call/',
     cover: 'covers/pink-on-call.webp',
@@ -69,6 +71,7 @@ window.BOOKS = [
     format: '단편 시나리오',
     chapters: 10,
     audio: true,
+    drama: true, // 오디오 드라마판(해설+인물별 목소리) 있음
     year: '2026.11.15',
     url: '/side-by-side/',
     cover: 'covers/side-by-side.webp',

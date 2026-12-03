@@ -211,3 +211,19 @@ body { background: var(--paper); line-height: 1.8; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+
+/* 차례의 제목은 한 줄 (글자 크기는 app.js가 줄여 맞추고, 그래도 넘치면 말줄임) */
+.work h3 .t { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.work h3 small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.chapters li { display: flex; align-items: baseline; min-width: 0; }
+.chapters li::before { flex: none; margin-right: 0.35em; min-width: 1.6em; }
+.chapters a { display: block; flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* 드라마판(해설 + 인물별 목소리) 표시 */
+.meta .drama { color: var(--accent); border: 1px solid var(--accent); border-radius: 999px; padding: 0 8px; font-size: 0.72rem; font-weight: 700; line-height: 1.6; }
+/* 한 줄 고정 글자가 칸을 밀어내 카드가 화면 밖으로 나가지 않게 */
+.work > div, .work .more, .work .more > div { min-width: 0; }
+@media (max-width: 480px) {
+  .work { grid-template-columns: 30px 1fr; gap: 0 8px; padding-left: 8px; }
+  .num { font-size: 1.3rem; }
+}

@@ -71,6 +71,7 @@
     const pr = progress(b);
     const meta = [b.genre, `${b.chapters}장`, b.read ? `읽기 ${b.read}분` : '', b.listen ? `듣기 ${b.listen}분` : '']
       .filter(Boolean).map((m) => `<span>${esc(m)}</span>`).join('') +
+      (b.drama ? '<span class="drama" title="해설과 인물마다 다른 목소리로 듣는 오디오 드라마판">드라마판</span>' : '') +
       (pr && pr.done ? '<span class="done">다 읽음</span>' : '') +
       (pr && !pr.done ? `<span class="done">${pr.pct}% 읽음</span>` : '');
     const readHref = pr && pr.done ? b.url + '?restart=1' : b.url;
@@ -80,7 +81,7 @@
         <div class="num" aria-hidden="true">${String(i + 1).padStart(2, '0')}</div>
         <div>
           <p class="stamp"><span class="fmt ${fmtClass(b.format)}">${esc(b.format)}</span><time>${esc(dateText(b.year))} 완성</time></p>
-          <h3>${esc(b.title)}${b.subtitle ? `<small>${esc(b.subtitle)}</small>` : ''}</h3>
+          <h3><span class="t">${esc(b.title)}</span>${b.subtitle ? `<small>${esc(b.subtitle)}</small>` : ''}</h3>
           ${b.first ? `<p class="first">${esc(b.first)}</p>` : ''}
           <p class="syn">${esc(b.synopsis)}</p>
           <p class="meta">${meta}</p>
@@ -110,6 +111,7 @@
       : '<li class="empty">해당하는 작품이 없어요. <button class="share" data-reset>모두 보기</button></li>';
     $('activeTag').innerHTML = filter ? `<span class="active-tag">${filter.kind === 'theme' || filter.kind === 'tag' ? '#' : ''}${esc(filter.value)} 작품만 <button data-untag aria-label="거르기 해제">✕</button></span>` : '';
     $('live').textContent = filter ? `작품 ${list.length}편` : '';
+    fitTitles();
   }
 
   // 작품 주소 /#id — 그 작품으로 가서 펼친다
@@ -208,6 +210,21 @@
   $('askQ').addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); $('askForm').requestSubmit(); }
   });
+
+  // 차례의 제목은 한 줄로 — 글자 크기를 줄여 들어가게 하고, 그래도 넘치면 말줄임(...)
+  function fitOneLine(selector, minPx) {
+    document.querySelectorAll(selector).forEach((el) => {
+      el.style.fontSize = '';
+      el.title = el.textContent.trim();
+      let size = parseFloat(getComputedStyle(el).fontSize);
+      const floor = Math.min(size, minPx);
+      while (el.scrollWidth > el.clientWidth + 0.5 && size > floor) { size -= 0.5; el.style.fontSize = size + 'px'; }
+    });
+  }
+  function fitTitles() { fitOneLine('.work h3 .t', 15); fitOneLine('.work h3 small', 11.5); fitOneLine('.chapters a', 11.5); }
+  let fitTimer = null;
+  window.addEventListener('resize', () => { clearTimeout(fitTimer); fitTimer = setTimeout(fitTitles, 150); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitTitles);
 
   render();
   openFromHash();
