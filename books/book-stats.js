@@ -2,7 +2,7 @@
 window.BOOK_STATS = {
   "tuning": {
     "read": 20,
-    "listen": 34,
+    "listen": 42,
     "firstLine": "창에 빗줄기. 장마 첫날.",
     "chapters": [
       "어른처럼",
@@ -16,7 +16,7 @@ window.BOOK_STATS = {
   },
   "two-attack": {
     "read": 53,
-    "listen": 84,
+    "listen": 100,
     "firstLine": "당신은 이제 여기 없다. 그래서 당신에게 이 이야기를 한다.",
     "chapters": [
       "Alice in Deep",
@@ -29,7 +29,7 @@ window.BOOK_STATS = {
   },
   "pink-on-call": {
     "read": 36,
-    "listen": 57,
+    "listen": 69,
     "firstLine": "불판 위 고기가 타들어 가는데 둘 다 어색해서 손을 못 댄다.",
     "chapters": [
       "나를 돌아봐",
@@ -42,7 +42,7 @@ window.BOOK_STATS = {
   },
   "naranhi": {
     "read": 50,
-    "listen": 81,
+    "listen": 98,
     "firstLine": "섬진강 옆 국도. 불 켜진 캐노피 하나가 어둠 속에 떠 있다.",
     "chapters": [
       "넌 감동이었어",
@@ -59,7 +59,7 @@ window.BOOK_STATS = {
   },
   "whereabouts": {
     "read": 82,
-    "listen": 130,
+    "listen": 155,
     "firstLine": "그녀가 떠난 것은 금요일이었다.",
     "chapters": [
       "농담처럼",

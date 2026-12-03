@@ -38,11 +38,12 @@ async function readInfo(b) {
 
 async function listenMinutes(b) {
   if (!b.audio) return null;
-  const r = await fetch(SITE + b.url + 'audio/m/cues.json');
+  // 오디오는 audio/d(드라마판 또는 소설 낭독) 하나뿐이고 기본 속도 1.0배라 실제 길이 그대로 쓴다
+  const r = await fetch(SITE + b.url + 'audio/d/cues.json');
   if (!r.ok) return null;
   const cues = await r.json();
   const sec = Object.values(cues.chapters).reduce((s, ch) => s + (ch.duration || 0), 0);
-  return Math.max(1, Math.round(sec / MALE_RATE / 60));
+  return Math.max(1, Math.round(sec / 60));
 }
 
 function ogPage(b) {
