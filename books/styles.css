@@ -220,7 +220,9 @@ body { background: var(--paper); line-height: 1.8; }
 .shelf-topics .tag[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
 .shelf-topics .tag small { opacity: .72; }
 .browse-topics { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
-.browse-topics span { display: inline-flex; align-items: center; min-height: 28px; padding: 0 9px; border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--rule)); border-radius: 999px; color: var(--accent); font-family: var(--sans); font-size: .74rem; line-height: 1; }
+.browse-topics button { display: inline-flex; align-items: center; min-height: 28px; padding: 0 9px; border: 1px solid color-mix(in srgb, var(--accent) 30%, var(--rule)); border-radius: 999px; background: transparent; color: var(--accent); font: inherit; font-family: var(--sans); font-size: .74rem; line-height: 1; cursor: pointer; transition: background-color .2s ease, color .2s ease, border-color .2s ease; }
+.browse-topics button:hover, .browse-topics button:focus-visible { background: color-mix(in srgb, var(--accent) 12%, transparent); border-color: var(--accent); }
+.browse-topics button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
 @media (max-width: 520px) {
   .shelf-row { display: grid; grid-template-columns: 3.2em minmax(0, 1fr); column-gap: 8px; }
   .shelf-label { padding-top: 9px; }
@@ -229,7 +231,7 @@ body { background: var(--paper); line-height: 1.8; }
   .shelf-topics .shelf-chips { gap: 8px; }
   .shelf-topics .tag { min-width: min(42%, 9.5rem); justify-content: space-between; }
   .browse-topics { gap: 6px; margin-top: 12px; }
-  .browse-topics span { min-height: 30px; padding: 0 9px; font-size: .72rem; }
+  .browse-topics button { min-height: 30px; padding: 0 9px; font-size: .72rem; }
 }
 
 /* 차례의 제목은 한 줄 (글자 크기는 app.js가 줄여 맞추고, 그래도 넘치면 말줄임) */

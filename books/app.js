@@ -86,7 +86,7 @@
           <h3><span class="t">${esc(b.title)}</span>${b.subtitle ? `<small>${esc(b.subtitle)}</small>` : ''}</h3>
           ${b.first ? `<p class="first">${esc(b.first)}</p>` : ''}
           <p class="syn">${esc(b.synopsis)}</p>
-          ${(b.browseTags || []).length ? `<div class="browse-topics" aria-label="주제">${b.browseTags.map((t) => `<span>${esc(t)}</span>`).join('')}</div>` : ''}
+          ${(b.browseTags || []).length ? `<div class="browse-topics" aria-label="주제">${b.browseTags.map((t) => `<button type="button" data-filter="browse" data-value="${esc(t)}" aria-pressed="${!!(filter && filter.kind === 'browse' && filter.value === t)}">${esc(t)}</button>`).join('')}</div>` : ''}
           <p class="meta">${meta}</p>
           <div class="row-actions">
             <a class="btn btn-read" href="${readHref}">${readText}</a>
