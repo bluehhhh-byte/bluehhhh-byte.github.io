@@ -14,7 +14,7 @@ window.BOOKS = [
     format: '단편 시나리오',
     chapters: 7,
     audio: true,
-    year: '2026.11.29',
+    year: '2026.12.03',
     url: '/tuning/',
     cover: 'covers/tuning.webp',
     key: 'tuning_progress_v1',
