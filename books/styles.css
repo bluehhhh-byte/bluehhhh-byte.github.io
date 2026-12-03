@@ -35,6 +35,7 @@
   .kicker { font-family: var(--sans); font-size: 0.75rem; letter-spacing: 0.28em; color: var(--muted); margin: 0 0 6px; }
   .masthead h1 { font-family: var(--display); font-weight: 700; font-size: clamp(2.8rem, 14vw, 6rem); letter-spacing: 0.02em; margin: 0; line-height: 1.05; }
 .masthead-title { display: flex; align-items: flex-end; gap: 28px; }
+.masthead-title h1 { white-space: nowrap; }
 .purpose { max-width: 17em; margin: 0 0 8px; color: var(--muted); font-family: var(--serif); font-size: .92rem; line-height: 1.65; }
 
   /* 읽던 곳 */
@@ -202,7 +203,7 @@ body { background: var(--paper); line-height: 1.8; }
   .topline { font-size: .76rem; }
   .masthead { padding-top: 30px; }
   .masthead-title { display: flex; align-items: flex-end; gap: 12px; }
-  .masthead-title h1 { flex: 0 0 auto; }
+  .masthead-title h1 { flex: 0 0 auto; font-size: clamp(2.3rem, 13vw, 4.8rem); }
   .purpose { flex: 1 1 auto; max-width: none; margin: 0 0 4px; font-size: .78rem; line-height: 1.55; }
   .ask { margin-left: -2px; margin-right: -2px; }
   .ask-form { grid-template-columns: 1fr; }
