@@ -201,8 +201,9 @@ body { background: var(--paper); line-height: 1.8; }
 @media (max-width: 520px) {
   .topline { font-size: .76rem; }
   .masthead { padding-top: 30px; }
-  .masthead-title { display: block; }
-  .purpose { max-width: 23em; margin: 14px 0 0; font-size: .86rem; line-height: 1.7; }
+  .masthead-title { display: flex; align-items: flex-end; gap: 12px; }
+  .masthead-title h1 { flex: 0 0 auto; }
+  .purpose { flex: 1 1 auto; max-width: none; margin: 0 0 4px; font-size: .78rem; line-height: 1.55; }
   .ask { margin-left: -2px; margin-right: -2px; }
   .ask-form { grid-template-columns: 1fr; }
   .ask-form button { min-height: 50px; }
