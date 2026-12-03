@@ -47,6 +47,7 @@
   function renderHead() {
     const latest = BOOKS.map((b) => b.year).filter(Boolean).sort().pop();
     $('libStatus').textContent = `작품 ${BOOKS.length}편 · 마지막 완성 ${dateText(latest)}`;
+    $('now').textContent = window.LIBRARY_NOW || '';
     const count = (arr) => arr.reduce((m, v) => m.set(v, (m.get(v) || 0) + 1), new Map());
     const chips = (kind, map, cls = '') => [...map.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ko'))
       .map(([v, n]) => `<button class="tag ${cls}" data-filter="${kind}" data-value="${esc(v)}" aria-pressed="${!!(filter && filter.kind === kind && filter.value === v)}">${kind === 'theme' ? '#' : ''}${esc(v)}<small>${n}</small></button>`).join('');
