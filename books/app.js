@@ -48,9 +48,7 @@
     const latest = BOOKS.map((b) => b.year).filter(Boolean).sort().pop();
     $('libStatus').textContent = `작품 ${BOOKS.length}편 · 마지막 완성 ${dateText(latest)}`;
     const count = (arr) => arr.reduce((m, v) => m.set(v, (m.get(v) || 0) + 1), new Map());
-    const browseOrder = ['사랑', '갈등', '소통', '기억', '이별·상실', '화해', '자기결정', '성장', '삶의 터전'];
     const chips = (kind, map, cls = '') => [...map.entries()].sort((a, b) => {
-      if (kind === 'browse') return browseOrder.indexOf(a[0]) - browseOrder.indexOf(b[0]);
       return b[1] - a[1] || a[0].localeCompare(b[0], 'ko');
     })
       .map(([v, n]) => `<button class="tag ${cls}" data-filter="${kind}" data-value="${esc(v)}" aria-pressed="${!!(filter && filter.kind === kind && filter.value === v)}">${kind === 'theme' ? '#' : ''}${esc(v)}<small>${n}</small></button>`).join('');
@@ -58,7 +56,7 @@
     $('shelf').innerHTML = `
       <div class="shelf-row"><span class="shelf-label">형식</span><div class="shelf-chips">${[...formats.entries()].map(([v, n]) => `<button class="tag fmt-tag ${fmtClass(v)}" data-filter="format" data-value="${esc(v)}" aria-pressed="${!!(filter && filter.kind === 'format' && filter.value === v)}">${esc(v)}<small>${n}</small></button>`).join('')}</div></div>
       <div class="shelf-row"><span class="shelf-label">장르</span><div class="shelf-chips">${chips('genre', count(BOOKS.map((b) => b.genre)))}</div></div>
-      <div class="shelf-row shelf-topics"><span class="shelf-label">주제</span><div class="shelf-chips">${chips('browse', count(BOOKS.flatMap((b) => b.browseTags || [])), 'browse-tag')}</div></div>`;
+      `;
   }
 
   function renderResume() {
@@ -88,6 +86,7 @@
           <h3><span class="t">${esc(b.title)}</span>${b.subtitle ? `<small>${esc(b.subtitle)}</small>` : ''}</h3>
           ${b.first ? `<p class="first">${esc(b.first)}</p>` : ''}
           <p class="syn">${esc(b.synopsis)}</p>
+          ${(b.browseTags || []).length ? `<div class="browse-topics" aria-label="주제">${b.browseTags.map((t) => `<span>${esc(t)}</span>`).join('')}</div>` : ''}
           <p class="meta">${meta}</p>
           <div class="row-actions">
             <a class="btn btn-read" href="${readHref}">${readText}</a>
