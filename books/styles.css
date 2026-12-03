@@ -148,9 +148,9 @@
 
 /* 2026 모바일 에디토리얼 리프레시: 정보는 유지하고 호흡과 대비를 개선 */
 :root {
-  --paper: #f4f7fb; --ink: #16263a; --ink-2: #40536b; --muted: #64748b; --rule: #d7e0ea;
-  --accent: #c95245; --accent-soft: rgba(201, 82, 69, 0.1); --card: #ffffff; --on-ink: #ffffff;
-  --novel: #187c80; --novel-soft: rgba(24, 124, 128, 0.1); --script: #c95245; --script-soft: rgba(201, 82, 69, 0.1);
+  --paper: #f1f1ec; --ink: #292b28; --ink-2: #50524d; --muted: #73756e; --rule: #d2d3cc;
+  --accent: #52645f; --accent-soft: rgba(82, 100, 95, 0.1); --card: #fafaf6; --on-ink: #f1f1ec;
+  --novel: #557b78; --novel-soft: rgba(85, 123, 120, 0.1); --script: #7b5d57; --script-soft: rgba(123, 93, 87, 0.1);
   --serif: 'Noto Serif KR', 'Gowun Batang', serif; --display: 'Pretendard', system-ui, sans-serif;
   color-scheme: light;
 }
@@ -202,9 +202,9 @@ body { background: var(--paper); line-height: 1.8; }
 @media (max-width: 520px) {
   .topline { font-size: .76rem; }
   .masthead { padding-top: 30px; }
-  .masthead-title { display: flex; align-items: flex-end; gap: 12px; }
-  .masthead-title h1 { flex: 0 0 auto; font-size: clamp(2.3rem, 13vw, 4.8rem); }
-  .purpose { flex: 1 1 auto; max-width: none; margin: 0 0 4px; font-size: .78rem; line-height: 1.55; }
+  .masthead-title { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); align-items: end; gap: 10px; }
+  .masthead-title h1 { min-width: 0; font-size: clamp(2.3rem, 13vw, 4.8rem); }
+  .purpose { min-width: 0; max-width: none; margin: 0 0 4px; font-size: .78rem; line-height: 1.55; }
   .ask { margin-left: -2px; margin-right: -2px; }
   .ask-form { grid-template-columns: 1fr; }
   .ask-form button { min-height: 50px; }
