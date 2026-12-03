@@ -142,3 +142,72 @@
 .ask-q { margin: 0 0 8px; font-family: var(--sans); font-size: 0.85rem; font-weight: 700; color: var(--accent); }
 .ask-wait, .ask-err { margin: 0; font-family: var(--sans); font-size: 0.88rem; color: var(--muted); }
 .ask-text p { margin: 0 0 10px; font-size: 0.97rem; line-height: 1.85; color: var(--ink); }
+
+/* 2026 모바일 에디토리얼 리프레시: 정보는 유지하고 호흡과 대비를 개선 */
+:root {
+  --paper: #f4f7fb; --ink: #16263a; --ink-2: #40536b; --muted: #64748b; --rule: #d7e0ea;
+  --accent: #c95245; --accent-soft: rgba(201, 82, 69, 0.1); --card: #ffffff; --on-ink: #ffffff;
+  --novel: #187c80; --novel-soft: rgba(24, 124, 128, 0.1); --script: #c95245; --script-soft: rgba(201, 82, 69, 0.1);
+  --serif: 'Noto Serif KR', 'Gowun Batang', serif; --display: 'Pretendard', system-ui, sans-serif;
+  color-scheme: light;
+}
+:root[data-theme="ink"] {
+  --paper: #111b2a; --ink: #edf4fb; --ink-2: #c5d2e1; --muted: #91a4b9; --rule: #2d4057;
+  --accent: #ff9a88; --accent-soft: rgba(255, 154, 136, 0.13); --card: #182638; --on-ink: #111b2a;
+  --novel: #73d4d0; --novel-soft: rgba(115, 212, 208, 0.14); --script: #ff9a88; --script-soft: rgba(255, 154, 136, 0.14);
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="paper"]) {
+    --paper: #111b2a; --ink: #edf4fb; --ink-2: #c5d2e1; --muted: #91a4b9; --rule: #2d4057;
+    --accent: #ff9a88; --accent-soft: rgba(255, 154, 136, 0.13); --card: #182638; --on-ink: #111b2a;
+    --novel: #73d4d0; --novel-soft: rgba(115, 212, 208, 0.14); --script: #ff9a88; --script-soft: rgba(255, 154, 136, 0.14);
+    color-scheme: dark;
+  }
+}
+body { background: var(--paper); line-height: 1.8; }
+.wrap { max-width: 780px; padding-left: max(20px, env(safe-area-inset-left)); padding-right: max(20px, env(safe-area-inset-right)); }
+.topline { padding: 12px 0; border-bottom-color: var(--rule); }
+.theme-btn { border-radius: 999px; padding: 0 16px; transition: background-color .2s ease, color .2s ease, border-color .2s ease; }
+.theme-btn:hover, .theme-btn:focus-visible { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
+.masthead { padding-top: 36px; }
+.masthead h1 { font-size: clamp(2.5rem, 15vw, 5.4rem); letter-spacing: -0.06em; }
+.now { margin-top: 16px; max-width: 30em; font-size: 0.98rem; line-height: 1.9; }
+.shelf { margin-top: 22px; padding: 12px 0 8px; }
+.tag { min-height: 40px; padding: 0 12px; border-radius: 999px; transition: background-color .2s ease, color .2s ease; }
+.ask { margin-top: 30px; padding: 22px 18px 18px; border-radius: 14px; box-shadow: 0 8px 24px rgba(22,38,58,.06); }
+.ask h2 { font-size: 1.12rem; letter-spacing: -0.02em; }
+.ask-hint { margin-top: 8px; line-height: 1.75; }
+.ask-form { gap: 10px; }
+.ask-form select, .ask-form textarea { border-radius: 10px; border-color: var(--rule); }
+.ask-form button { border-radius: 10px; background: var(--accent); border-color: var(--accent); color: #fff; transition: filter .2s ease, transform .2s ease; }
+.ask-form button:hover, .ask-form button:focus-visible { filter: brightness(.94); }
+.toc-head { margin-top: 34px; margin-bottom: 8px; }
+.toc-head h2 { letter-spacing: .28em; }
+.work { padding: 34px 0 32px 12px; border-bottom-color: var(--rule); }
+.work h3 { font-size: clamp(1.18rem, 5.2vw, 1.6rem); letter-spacing: -0.025em; }
+.meta { margin-top: 14px; line-height: 1.65; }
+.first { margin-top: 16px; font-size: 1.08rem; line-height: 1.8; }
+.syn { margin-top: 12px; font-size: .96rem; line-height: 1.85; }
+.row-actions { margin-top: 18px; gap: 8px 16px; }
+.btn { min-height: 46px; border-radius: 9px; }
+.btn-read { border-color: var(--ink); background: var(--ink); color: var(--on-ink); }
+.btn-more { min-height: 44px; }
+.more { margin-top: 18px; padding-top: 16px; }
+.foot { padding-bottom: calc(64px + env(safe-area-inset-bottom)); }
+@media (max-width: 520px) {
+  .topline { font-size: .76rem; }
+  .masthead { padding-top: 30px; }
+  .ask { margin-left: -2px; margin-right: -2px; }
+  .ask-form { grid-template-columns: 1fr; }
+  .ask-form button { min-height: 50px; }
+  .work { grid-template-columns: 36px 1fr; gap: 0 10px; padding-top: 30px; padding-bottom: 30px; }
+  .num { font-size: 1.65rem; padding-top: 5px; }
+  .work h3 small { font-size: .9rem; line-height: 1.5; }
+  .meta { font-size: .76rem; gap: 3px 8px; }
+  .first { font-size: 1.03rem; }
+  .syn { font-size: .93rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}

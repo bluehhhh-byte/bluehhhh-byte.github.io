@@ -1,5 +1,5 @@
-/* 습작들 — 서재. 데이터: books.js(작품, LIBRARY_NOW) + book-stats.js(읽기·듣기 시간, 첫 문장, 장 제목 — tools/build-pages.mjs가 만듦)
-   머리의 "지금 서재" 태그 묶음은 작품 데이터(format·genre·themes)에서 저절로 만든다 — 새 작품을 넣으면 바뀐다.
+/* 습작들 — 서재. 데이터: books.js(작품) + book-stats.js(읽기·듣기 시간, 첫 문장, 장 제목 — tools/build-pages.mjs가 만듦)
+   머리의 필터는 형식·장르·넓은 browseTags로 구성하고, 작품 안에서는 themes/tags 세부 태그를 보여준다.
    "작품에 대해 묻기"는 Cloudflare Worker(tools/ask-worker)를 거쳐 Gemini가 서재 작품에 대해서만 답한다. */
 (() => {
   'use strict';
@@ -30,23 +30,23 @@
     } catch (e) { return null; }
   }
 
-  let filter = null; // { kind: 'format'|'genre'|'theme'|'tag', value }
+  let filter = null; // { kind: 'format'|'genre'|'browse'|'theme'|'tag', value }
   const open = new Set();
 
   function matches(b, f) {
     if (!f) return true;
     if (f.kind === 'format') return b.format === f.value;
     if (f.kind === 'genre') return b.genre === f.value;
+    if (f.kind === 'browse') return (b.browseTags || []).includes(f.value);
     if (f.kind === 'theme') return b.themes.includes(f.value);
     return b.tags.includes(f.value);
   }
   const visible = () => BOOKS.filter((b) => matches(b, filter));
 
-  // 머리: 작품 수·마지막 완성일, 요즘 쓰는 글, 지금 서재(형식·장르·주제 태그)
+  // 머리: 작품 수·마지막 완성일, 지금 서재(형식·장르·넓은 주제 태그)
   function renderHead() {
     const latest = BOOKS.map((b) => b.year).filter(Boolean).sort().pop();
     $('libStatus').textContent = `작품 ${BOOKS.length}편 · 마지막 완성 ${dateText(latest)}`;
-    $('now').textContent = window.LIBRARY_NOW || '';
     const count = (arr) => arr.reduce((m, v) => m.set(v, (m.get(v) || 0) + 1), new Map());
     const chips = (kind, map, cls = '') => [...map.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ko'))
       .map(([v, n]) => `<button class="tag ${cls}" data-filter="${kind}" data-value="${esc(v)}" aria-pressed="${!!(filter && filter.kind === kind && filter.value === v)}">${kind === 'theme' ? '#' : ''}${esc(v)}<small>${n}</small></button>`).join('');
@@ -54,7 +54,7 @@
     $('shelf').innerHTML = `
       <div class="shelf-row"><span class="shelf-label">형식</span>${[...formats.entries()].map(([v, n]) => `<button class="tag fmt-tag ${fmtClass(v)}" data-filter="format" data-value="${esc(v)}" aria-pressed="${!!(filter && filter.kind === 'format' && filter.value === v)}">${esc(v)}<small>${n}</small></button>`).join('')}</div>
       <div class="shelf-row"><span class="shelf-label">장르</span>${chips('genre', count(BOOKS.map((b) => b.genre)))}</div>
-      <div class="shelf-row"><span class="shelf-label">주제</span>${chips('theme', count(BOOKS.flatMap((b) => b.themes)))}</div>`;
+      <div class="shelf-row"><span class="shelf-label">주제</span>${chips('browse', count(BOOKS.flatMap((b) => b.browseTags || [])))}</div>`;
   }
 
   function renderResume() {
