@@ -148,8 +148,8 @@
 
 /* 2026 모바일 에디토리얼 리프레시: 정보는 유지하고 호흡과 대비를 개선 */
 :root {
-  --paper: #d8dad6; --ink: #252724; --ink-2: #454843; --muted: #646862; --rule: #b7bbb5;
-  --accent: #465650; --accent-soft: rgba(70, 86, 80, 0.12); --card: #e4e5e1; --on-ink: #d8dad6;
+  --paper: #c4c7c1; --ink: #20221f; --ink-2: #3b3f3a; --muted: #5b615b; --rule: #a2a7a0;
+  --accent: #3f514b; --accent-soft: rgba(63, 81, 75, 0.14); --card: #d2d4cf; --on-ink: #c4c7c1;
   --novel: #557b78; --novel-soft: rgba(85, 123, 120, 0.1); --script: #7b5d57; --script-soft: rgba(123, 93, 87, 0.1);
   --serif: 'Noto Serif KR', 'Gowun Batang', serif; --display: 'Pretendard', system-ui, sans-serif;
   color-scheme: light;
