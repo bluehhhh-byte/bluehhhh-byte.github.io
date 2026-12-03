@@ -34,6 +34,8 @@
   .masthead { padding: 28px 0 0; }
   .kicker { font-family: var(--sans); font-size: 0.75rem; letter-spacing: 0.28em; color: var(--muted); margin: 0 0 6px; }
   .masthead h1 { font-family: var(--display); font-weight: 700; font-size: clamp(2.8rem, 14vw, 6rem); letter-spacing: 0.02em; margin: 0; line-height: 1.05; }
+.masthead-title { display: flex; align-items: flex-end; gap: 28px; }
+.purpose { max-width: 17em; margin: 0 0 8px; color: var(--muted); font-family: var(--serif); font-size: .92rem; line-height: 1.65; }
 
   /* 읽던 곳 */
   .resume { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 20px 0 0; padding: 4px 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); font-family: var(--sans); font-size: 0.88rem; color: var(--ink-2); }
@@ -172,6 +174,7 @@ body { background: var(--paper); line-height: 1.8; }
 .theme-btn:hover, .theme-btn:focus-visible { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
 .masthead { padding-top: 36px; }
 .masthead h1 { font-size: clamp(2.5rem, 15vw, 5.4rem); letter-spacing: -0.06em; }
+.masthead-title { gap: 24px; }
 .now { margin-top: 16px; max-width: 30em; font-size: 0.98rem; line-height: 1.9; }
 .shelf { margin-top: 22px; padding: 12px 0 8px; }
 .tag { min-height: 40px; padding: 0 12px; border-radius: 999px; transition: background-color .2s ease, color .2s ease; }
@@ -198,6 +201,8 @@ body { background: var(--paper); line-height: 1.8; }
 @media (max-width: 520px) {
   .topline { font-size: .76rem; }
   .masthead { padding-top: 30px; }
+  .masthead-title { display: block; }
+  .purpose { max-width: 23em; margin: 14px 0 0; font-size: .86rem; line-height: 1.7; }
   .ask { margin-left: -2px; margin-right: -2px; }
   .ask-form { grid-template-columns: 1fr; }
   .ask-form button { min-height: 50px; }
