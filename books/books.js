@@ -46,7 +46,7 @@ window.BOOKS = [
   {
     id: 'pink-on-call',
     title: '핑크는 통화 중',
-    subtitle: '',
+    subtitle: '말 한마디의 온도',
     genre: '로맨틱 코미디',
     format: '단편 시나리오',
     chapters: 6,
@@ -85,7 +85,7 @@ window.BOOKS = [
   {
     id: 'whereabouts',
     title: '우리가 좋아했던 것들의 행방',
-    subtitle: '',
+    subtitle: '잘 지내요의 뜻',
     genre: '판타지 멜로',
     format: '단편소설',
     chapters: 8,
