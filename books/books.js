@@ -7,6 +7,25 @@
 // themes/tags = 작품 안에서 확인할 수 있는 세부 태그
 window.BOOKS = [
   {
+    id: 'last-bloodline',
+    title: '마지막 혈족',
+    subtitle: 'THE LAST BLOODLINE',
+    genre: 'SF 미스터리',
+    format: '단편 시나리오',
+    chapters: 3,
+    audio: false,
+    year: '2026.12.05',
+    url: '/last-bloodline/',
+    cover: 'covers/last-bloodline.webp',
+    key: 'last_bloodline_progress_v1',
+    browseTags: ['갈등', '자기결정'],
+    themes: ['인정', '납득', '계승'],
+    tags: ['서버실', '미로', '혈족', '분무기', '흰빛'],
+    firstLine: '검은 화면. 팬 소리가 먼저 온다.',
+    note: '1~3막까지 이은 초고입니다. 서버실 미로에서 임무를 받고 사람들을 처치하고, 마지막 문 앞에서 창업주를 만나는 이야기. 누가 누구에게 무엇을 승인했는지, 처치한 이유가 있었는지는 일부러 비워 두었습니다. 아직 고치는 중이라 달라질 수 있습니다.',
+    synopsis: '서버실 미로를 걷는다. 랙의 화면이 “다음 문까지. 두 명.”이라고만 말하고, 나는 두려워하면서도 임무를 수행한다. 피 묻은 반도체 기판을 지나 아무 지시도 오지 않는 최종관문 앞에서 멈춘 나에게, 창업주가 피가 담긴 분무기를 들고 나타난다. 피가 피를 씻고, 문 위에 단어 하나가 뜬다. 나는 이전의 나를 그대로 가지고 흰빛 안으로 들어간다.'
+  },
+  {
     id: 'tuning',
     title: '조율',
     subtitle: '늦게 듣는 사람',
