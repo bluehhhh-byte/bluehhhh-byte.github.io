@@ -1,7 +1,7 @@
 // tools/build-pages.mjs가 만든 파일 — 손으로 고치지 말 것
 window.BOOK_STATS = {
   "last-bloodline": {
-    "read": 9,
+    "read": 11,
     "listen": null,
     "firstLine": "검은 화면. 팬 소리가 먼저 온다.",
     "chapters": [
