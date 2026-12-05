@@ -5,9 +5,13 @@ window.BOOK_STATS = {
     "listen": null,
     "firstLine": "검은 화면. 팬 소리가 먼저 온다.",
     "chapters": [
-      "입구",
-      "낮은 통로",
-      "흰빛"
+      "기억을 걷는 시간",
+      "듀엣",
+      "그리고 남겨진 것들",
+      "3인칭의 필요성",
+      "멀어지다",
+      "Ocean of Light",
+      "백야"
     ]
   },
   "tuning": {
