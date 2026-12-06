@@ -45,7 +45,7 @@ for (const [i, book] of books.entries()) {
   } else {
     for (const field of required) if (!(field in book)) issue(errors, i, `필수 필드 누락: ${field}`);
     for (const field of ['id', 'title', 'genre', 'year']) if (field in book && (typeof book[field] !== 'string' || !book[field].trim())) issue(errors, i, `${field}는 비어 있지 않은 문자열이어야 합니다.`);
-    if ('format' in book && !['단편소설', '단편 시나리오'].includes(book.format)) issue(errors, i, "format은 '단편소설' 또는 '단편 시나리오'여야 합니다.");
+    if ('format' in book && !['단편소설', '단편 시나리오', '단편 희곡'].includes(book.format)) issue(errors, i, "format은 '단편소설', '단편 시나리오', '단편 희곡' 중 하나여야 합니다.");
     if ('chapters' in book && (!Number.isInteger(book.chapters) || book.chapters <= 0)) issue(errors, i, 'chapters는 양의 정수여야 합니다.');
     if ('audio' in book && typeof book.audio !== 'boolean') issue(errors, i, 'audio는 boolean이어야 합니다.');
     if ('url' in book && (typeof book.url !== 'string' || !book.url.startsWith('/') || !book.url.endsWith('/'))) issue(errors, i, "url은 '/'로 시작하고 끝나야 합니다.");
