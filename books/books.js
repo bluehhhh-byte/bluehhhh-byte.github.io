@@ -10,7 +10,7 @@ window.BOOKS = [
     id: 'last-bloodline',
     title: '마지막 혈족',
     subtitle: 'THE LAST BLOODLINE',
-    genre: '단편 희곡',
+    genre: 'SF 미스터리',
     format: '단편 희곡',
     chapters: 7,
     audio: false,
