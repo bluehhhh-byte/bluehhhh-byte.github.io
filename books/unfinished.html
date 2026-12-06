@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#f6f1e7" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#15130f" media="(prefers-color-scheme: dark)" />
+  <meta name="description" content="단편선 미완성 서재 — 아직 끝나지 않은 작품들을 읽을 수 있어요." />
+  <meta property="og:title" content="미완성 — 단편선" />
+  <meta property="og:description" content="아직 끝나지 않은 작품들을 모은 서재." />
+  <meta property="og:type" content="website" />
+  <title>미완성 — 단편선</title>
+  <!-- 저장된 테마를 그리기 전에 적용 (깜빡임 방지) -->
+  <script>document.documentElement.setAttribute('data-theme', 'paper');</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Serif+KR:wght@300;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <link rel="stylesheet" href="styles.css?v=20261206-shelf3" />
+</head>
+<body>
+<div class="wrap">
+  <div class="topline">
+    <span id="libStatus"></span>
+    <a class="theme-btn" href="./">단편선으로</a>
+  </div>
+
+  <header class="masthead">
+    <div class="masthead-title">
+      <h1>미완성</h1>
+      <p class="purpose">아직 끝나지 않은 이야기들.<br>완성되는 대로 단편선에 옮깁니다.</p>
+    </div>
+    <div class="shelf" id="shelf" aria-label="지금 서재의 장르와 주제"></div>
+    <div id="resume"></div>
+  </header>
+
+  <section class="ask" aria-labelledby="askTitle">
+    <h2 id="askTitle">작품에 대해 묻기</h2>
+    <p class="ask-hint">읽다가 이해가 안 된 장면, 인물의 마음, 숨은 연결… 이 서재의 작품에 대해서라면 무엇이든 물어보세요.</p>
+    <form id="askForm" class="ask-form">
+      <label class="sr" for="askBook">어느 작품</label>
+      <select id="askBook"></select>
+      <label class="sr" for="askQ">질문</label>
+      <textarea id="askQ" rows="2" maxlength="500" placeholder="예) 「조율」에서 경애는 왜 마지막 녹음에서 일부러 틀렸나요?"></textarea>
+      <button type="submit" id="askBtn">묻기</button>
+    </form>
+    <div id="askA" class="ask-answer" aria-live="polite"></div>
+  </section>
+
+  <main>
+    <div class="toc-head">
+      <h2>차례</h2>
+      <span class="legend"><i class="fmt fmt-novel">단편 소설</i><i class="fmt fmt-script">단편 시나리오</i><i class="fmt fmt-script">단편 희곡</i></span>
+    </div>
+    <div id="activeTag"></div>
+    <p id="live" class="sr" role="status" aria-live="polite"></p>
+
+    <ol class="works" id="works"></ol>
+  </main>
+
+  <footer class="foot">
+    미완성 — 단편선
+  </footer>
+</div>
+
+<!-- bump ?v= on every release (Pages max-age=600) -->
+<script>window.LIB_MODE = 'unfinished';</script>
+<script src="book-stats.js?v=20261206-shelf3"></script>
+<script src="books.js?v=20261206-shelf3"></script>
+<script src="app.js?v=20261206-shelf3"></script>
+</body>
+</html>

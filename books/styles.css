@@ -1,4 +1,4 @@
-/* 습작들 — 차례로 여는 문집. 종이(기본)·먹색(밤). 무음 원칙 */
+/* 단편선 — 차례로 여는 문집. 종이(기본)·먹색(밤). 무음 원칙 */
 /* 종이(기본) — 밤엔 자동으로 먹색, "먹색 서재" 버튼으로 직접 고를 수도 있음 */
   :root {
     --paper: #f6f1e7; --ink: #1f1b16; --ink-2: #4a433a; --muted: #6b6257; --rule: #d9cfbd;
@@ -101,7 +101,7 @@
 /* 작가의 말 */
 .note { margin: 0 0 14px; font-size: 0.93rem; color: var(--ink-2); line-height: 1.8; }
 
-/* 형식 색: 단편소설(청록 먹) / 단편 시나리오(붉은 먹) */
+/* 형식 색: 단편 소설(청록 먹) / 단편 시나리오(붉은 먹) */
 :root { --novel: #2f5d62; --novel-soft: rgba(47, 93, 98, 0.09); --script: #8a2e2a; --script-soft: rgba(138, 46, 42, 0.08); }
 :root[data-theme="ink"] { --novel: #8cc3c7; --novel-soft: rgba(140, 195, 199, 0.12); --script: #e0897f; --script-soft: rgba(224, 137, 127, 0.12); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="paper"]) { --novel: #8cc3c7; --novel-soft: rgba(140, 195, 199, 0.12); --script: #e0897f; --script-soft: rgba(224, 137, 127, 0.12); } }
@@ -172,6 +172,9 @@ body { background: var(--paper); line-height: 1.8; }
 .wrap { max-width: 780px; padding-left: max(20px, env(safe-area-inset-left)); padding-right: max(20px, env(safe-area-inset-right)); }
 .topline { padding: 12px 0; border-bottom-color: var(--rule); }
 .theme-btn { border-radius: 999px; padding: 0 16px; transition: background-color .2s ease, color .2s ease, border-color .2s ease; }
+a.theme-btn { display: inline-flex; align-items: center; text-decoration: none; }
+.topline { flex-wrap: wrap; gap: 8px 12px; }
+.topline .theme-btn { white-space: nowrap; }
 .theme-btn:hover, .theme-btn:focus-visible { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
 .masthead { padding-top: 36px; }
 .masthead h1 { font-size: clamp(2.5rem, 15vw, 5.4rem); letter-spacing: -0.06em; }

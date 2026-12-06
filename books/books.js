@@ -1,11 +1,31 @@
-// 습작들 — 서재 목록. 새 작품은 맨 위에 추가하면 홈 맨 앞(대표 작품)에 선다.
-// genre = 메뉴·줄을 나누는 장르, format = 표지 배너(단편소설/단편 시나리오)
+// 단편선 — 서재 목록. 새 작품은 맨 위에 추가하면 홈 맨 앞(대표 작품)에 선다.
+// genre = 메뉴·줄을 나누는 장르, format = 표지 배너(단편 소설/단편 시나리오/단편 희곡)
 // key = 각 리더 사이트의 이어 읽기 저장 키(같은 origin이라 그대로 읽힌다)
 // note(선택) = 작가의 말 (차례 보기를 펼치면 표지를 흐린 배경 위에 보인다)
 // firstLine(선택) = 서재에 보일 첫 문장. 없으면 tools/build-pages.mjs가 원고 첫 서술 문장을 뽑는다
 // year = 완성한 날(책 끝 서명 날짜), browseTags = 첫 화면에서 고르는 넓은 주제
 // themes/tags = 작품 안에서 확인할 수 있는 세부 태그
 window.BOOKS = [
+  {
+    id: 'last-bloodline',
+    title: '마지막 혈족',
+    subtitle: 'THE LAST BLOODLINE',
+    genre: '단편 희곡',
+    format: '단편 희곡',
+    chapters: 7,
+    audio: false,
+    status: 'unfinished',
+    year: '2026.12.06',
+    url: '/last-bloodline/',
+    cover: 'covers/last-bloodline.webp',
+    key: 'last_bloodline_progress_v1',
+    browseTags: ['갈등', '자기결정'],
+    themes: ['인정', '이해', '계승'],
+    tags: ['연극', '서버실', '후계자', '허밍', '넬'],
+    firstLine: '내 뒤는 자식들에게 주지 않겠다. 내가 만든 것들 가운데서 고르겠다.',
+    note: '꿈 하나에서 출발했습니다. 서버실 미로, 처치, 피 묻은 기판, 피가 담긴 분무기, 흰빛. 처음엔 시나리오로 썼다가 연극 극본으로 옮겼습니다. 무대에는 나무 의자 일곱과 책상 하나, 문틀 하나뿐이고, 나머지는 빛과 소리가 만듭니다. 지워지지 않으려는 마음과 이해받고 싶은 마음이 어떻게 다른지를 쓰고 싶었습니다. 일곱 장의 제목은 넬의 노래입니다.',
+    synopsis: '창업주 강태헌은 회사를 자식이 아니라 자기가 만든 것에게 물려주기로 한다. 빈 무대, 나무 의자 일곱. 이름 없이 깨어난 막내에게 기계음이 말한다. “다음 문까지. 처치 대상 네 명.” 지워지지 않으려고 처치를 이어 가던 막내는, 지시만 듣지 못하는 소리를 만나 처음으로 “무서워”라고 말한다. 함께 넘어간 미로 끝에서 막내는 자신이 무엇인지 알게 되고, 마지막 과제는 소리를 지우라는 것이다.'
+  },
   {
     id: 'tuning',
     title: '조율',
@@ -30,7 +50,7 @@ window.BOOKS = [
     title: '투 어택',
     subtitle: '두 번째 공을, 처음으로 나에게',
     genre: '드라마',
-    format: '단편소설',
+    format: '단편 소설',
     chapters: 6,
     audio: true,
     year: '2026.11.24',
@@ -87,7 +107,7 @@ window.BOOKS = [
     title: '우리가 좋아했던 것들의 행방',
     subtitle: '잘 지내요의 뜻',
     genre: '판타지 멜로',
-    format: '단편소설',
+    format: '단편 소설',
     chapters: 8,
     audio: true,
     year: '2026.11.11',

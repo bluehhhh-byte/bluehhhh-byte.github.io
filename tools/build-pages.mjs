@@ -49,7 +49,7 @@ async function listenMinutes(b) {
 function ogPage(b) {
   const url = `${SITE}/book/${b.id}.html`;
   const img = `${SITE}/books/covers/og/${b.id}.jpg`;
-  const title = `${b.title}${b.subtitle ? ' — ' + b.subtitle : ''} · 습작들`;
+  const title = `${b.title}${b.subtitle ? ' — ' + b.subtitle : ''} · 단편선`;
   const desc = b.synopsis;
   return `<!doctype html>
 <html lang="ko">
@@ -60,7 +60,7 @@ function ogPage(b) {
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${url}">
 <meta property="og:type" content="book">
-<meta property="og:site_name" content="습작들">
+<meta property="og:site_name" content="단편선">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${url}">
@@ -79,10 +79,25 @@ function ogPage(b) {
 }
 
 const stats = {};
+// 이전 book-stats.js 값(리더에 못 닿을 때 쓰는 백업)
+const prevStats = (() => {
+  try { const c = { window: {} }; vm.runInNewContext(fs.readFileSync(path.join(LIB, 'book-stats.js'), 'utf8'), c); return c.window.BOOK_STATS || {}; }
+  catch (e) { return {}; }
+})();
 fs.mkdirSync(path.join(ROOT, 'book'), { recursive: true });
 fs.mkdirSync(path.join(LIB, 'covers', 'og'), { recursive: true });
 for (const b of BOOKS) {
-  const [info, listen] = await Promise.all([readInfo(b), listenMinutes(b)]);
+  // 리더에 닿지 않으면(예: 비공개로 내린 작품) 이전에 만든 값을 그대로 쓴다
+  let info, listen;
+  try {
+    [info, listen] = await Promise.all([readInfo(b), listenMinutes(b)]);
+  } catch (e) {
+    const prev = prevStats[b.id];
+    if (!prev) throw e;
+    console.warn(`! ${b.title}: 리더에 닿지 않아 이전 값을 씁니다 (${e.message})`);
+    info = { read: prev.read, firstLine: prev.firstLine, chapters: prev.chapters };
+    listen = prev.listen;
+  }
   const read = info.read;
   stats[b.id] = { read, listen, firstLine: info.firstLine, chapters: info.chapters };
   fs.writeFileSync(path.join(ROOT, 'book', `${b.id}.html`), ogPage(b));

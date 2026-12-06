@@ -1,4 +1,4 @@
-/* 습작들 — 서재. 데이터: books.js(작품) + book-stats.js(읽기·듣기 시간, 첫 문장, 장 제목 — tools/build-pages.mjs가 만듦)
+/* 단편선 — 서재. 같은 코드가 본문(index.html)과 미완성 서재(unfinished.html)를 함께 연다 (window.LIB_MODE로 구분). 데이터: books.js(작품) + book-stats.js(읽기·듣기 시간, 첫 문장, 장 제목 — tools/build-pages.mjs가 만듦)
    머리의 필터는 형식·장르·넓은 browseTags로 구성하고, 작품 안에서는 themes/tags 세부 태그를 보여준다.
    "작품에 대해 묻기"는 Cloudflare Worker(tools/ask-worker)를 거쳐 Gemini가 서재 작품에 대해서만 답한다. */
 (() => {
@@ -7,17 +7,20 @@
   const ASK_ENDPOINT = 'https://shelf-ask.seupjakdeul.workers.dev/ask';
 
   const STATS = window.BOOK_STATS || {};
-  const BOOKS = (window.BOOKS || []).map((b) => {
+  const UNFINISHED = window.LIB_MODE === 'unfinished';
+  const ALL = (window.BOOKS || []).map((b) => {
     const s = STATS[b.id] || {};
     return { ...b, themes: b.themes || [], first: b.firstLine || s.firstLine || '', chapterTitles: s.chapters || [], read: s.read, listen: s.listen };
   });
+  // 본문에는 완성작만, 미완성 서재에는 미완성작만
+  const BOOKS = ALL.filter((b) => (b.status === 'unfinished') === UNFINISHED);
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const store = {
     get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
     set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   };
-  const fmtClass = (f) => (f === '단편 시나리오' ? 'fmt-script' : 'fmt-novel');
+  const fmtClass = (f) => (f === '단편 시나리오' || f === '단편 희곡' ? 'fmt-script' : 'fmt-novel');
   const dateText = (y) => String(y || '').split('.').map((p) => p.trim()).filter(Boolean).join('. ') + (String(y || '').split('.').length > 1 ? '.' : '');
 
   // 리더가 남긴 진도 {chapterTitle, pageIndex, totalPages, updatedAt} — 끝 페이지에 닿으면 finishedAt
@@ -46,7 +49,7 @@
   // 머리: 작품 수·마지막 완성일, 지금 서재(형식·장르·넓은 주제 태그)
   function renderHead() {
     const latest = BOOKS.map((b) => b.year).filter(Boolean).sort().pop();
-    $('libStatus').textContent = `작품 ${BOOKS.length}편 · 마지막 완성 ${dateText(latest)}`;
+    $('libStatus').textContent = UNFINISHED ? `작품 ${BOOKS.length}편 · 아직 쓰는 중` : `작품 ${BOOKS.length}편 · 마지막 완성 ${dateText(latest)}`;
     const count = (arr) => arr.reduce((m, v) => m.set(v, (m.get(v) || 0) + 1), new Map());
     const chips = (kind, map, cls = '') => [...map.entries()].sort((a, b) => {
       return b[1] - a[1] || a[0].localeCompare(b[0], 'ko');
@@ -82,7 +85,7 @@
       <li class="work ${fmtClass(b.format)} ${isOpen ? 'open' : ''}" id="w-${b.id}">
         <div class="num" aria-hidden="true">${String(i + 1).padStart(2, '0')}</div>
         <div>
-          <p class="stamp"><span class="fmt ${fmtClass(b.format)}">${esc(b.format)}</span><time>${esc(dateText(b.year))} 완성</time></p>
+          <p class="stamp"><span class="fmt ${fmtClass(b.format)}">${esc(b.format)}</span><time>${esc(dateText(b.year))} ${b.status === 'unfinished' ? '최근 갱신' : '완성'}</time></p>
           <h3><span class="t">${esc(b.title)}</span>${b.subtitle ? `<small>${esc(b.subtitle)}</small>` : ''}</h3>
           ${b.first ? `<p class="first">${esc(b.first)}</p>` : ''}
           <p class="syn">${esc(b.synopsis)}</p>
@@ -133,15 +136,23 @@
   function applyTheme(t) {
     if (t) document.documentElement.setAttribute('data-theme', t); else document.documentElement.removeAttribute('data-theme');
     const ink = t ? t === 'ink' : matchMedia('(prefers-color-scheme: dark)').matches;
-    $('themeBtn').textContent = ink ? '종이 서재' : '먹색 서재';
+    $('themeBtn').textContent = ink ? '종이색으로 보기' : '먹색으로 보기';
     $('themeBtn').setAttribute('aria-pressed', String(ink));
   }
-  applyTheme(store.get('library_theme_v1'));
-  $('themeBtn').addEventListener('click', () => {
-    const next = $('themeBtn').getAttribute('aria-pressed') === 'true' ? 'paper' : 'ink';
-    store.set('library_theme_v1', next);
-    applyTheme(next);
-  });
+  // 미완성 서재는 늘 종이색이고 색 바꾸기 버튼을 숨긴다
+  if (UNFINISHED) {
+    document.documentElement.setAttribute('data-theme', 'paper');
+    // 질문 창은 완성작 기준으로 답하므로 미완성 서재에서는 숨긴다
+    document.querySelector('.ask').hidden = true;
+    if ($('themeBtn')) $('themeBtn').hidden = true;
+  } else {
+    applyTheme(store.get('library_theme_v1'));
+    $('themeBtn').addEventListener('click', () => {
+      const next = $('themeBtn').getAttribute('aria-pressed') === 'true' ? 'paper' : 'ink';
+      store.set('library_theme_v1', next);
+      applyTheme(next);
+    });
+  }
 
   async function copyLink(id, btn) {
     const url = location.origin + '/book/' + encodeURIComponent(id) + '.html'; // 카톡 미리보기가 뜨는 주소 → 열면 /#id로 이동
