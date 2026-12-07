@@ -132,11 +132,23 @@
     if (el) el.scrollIntoView({ block: 'start' });
   }
 
-  // 색은 기기 설정을 따른다 (단편선에는 색 바꾸기 버튼이 없다). 미완성 서재는 늘 종이색.
+  // 먹색 서재 — 누르면 바뀌고 선택을 기억한다. 고른 적이 없으면 기기 설정을 따른다. 미완성 서재는 늘 종이색.
+  function applyTheme(t) {
+    if (t) document.documentElement.setAttribute('data-theme', t); else document.documentElement.removeAttribute('data-theme');
+    const ink = t ? t === 'ink' : matchMedia('(prefers-color-scheme: dark)').matches;
+    if ($('themeBtn')) $('themeBtn').setAttribute('aria-pressed', String(ink));
+  }
   if (UNFINISHED) {
     document.documentElement.setAttribute('data-theme', 'paper');
     // 질문 창은 완성작 기준으로 답하므로 미완성 서재에서는 숨긴다
     document.querySelector('.ask').hidden = true;
+  } else {
+    applyTheme(store.get('library_theme_v1'));
+    $('themeBtn').addEventListener('click', () => {
+      const next = $('themeBtn').getAttribute('aria-pressed') === 'true' ? 'paper' : 'ink';
+      store.set('library_theme_v1', next);
+      applyTheme(next);
+    });
   }
 
   async function copyLink(id, btn) {

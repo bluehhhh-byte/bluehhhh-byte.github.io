@@ -175,6 +175,7 @@ body { background: var(--paper); line-height: 1.8; }
 a.theme-btn { display: inline-flex; align-items: center; text-decoration: none; }
 .topline { flex-wrap: wrap; gap: 8px 12px; }
 .topline .theme-btn { white-space: nowrap; }
+.theme-btn[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
 .theme-btn:hover, .theme-btn:focus-visible { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
 .masthead { padding-top: 36px; }
 .masthead h1 { font-size: clamp(2.5rem, 15vw, 5.4rem); letter-spacing: -0.06em; }
