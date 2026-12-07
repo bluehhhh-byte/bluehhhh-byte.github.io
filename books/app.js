@@ -20,7 +20,7 @@
     get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
     set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
   };
-  const fmtClass = (f) => (f === '단편 시나리오' ? 'fmt-script' : f === '단편 희곡' ? 'fmt-play' : 'fmt-novel');
+  const fmtClass = (f) => (f === '단편 시나리오' || f === '단편 희곡' ? 'fmt-script' : 'fmt-novel');
   const dateText = (y) => String(y || '').split('.').map((p) => p.trim()).filter(Boolean).join('. ') + (String(y || '').split('.').length > 1 ? '.' : '');
 
   // 리더가 남긴 진도 {chapterTitle, pageIndex, totalPages, updatedAt} — 끝 페이지에 닿으면 finishedAt
