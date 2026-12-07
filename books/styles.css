@@ -101,18 +101,21 @@
 /* 작가의 말 */
 .note { margin: 0 0 14px; font-size: 0.93rem; color: var(--ink-2); line-height: 1.8; }
 
-/* 형식 색: 단편 소설(청록 먹) / 단편 시나리오(붉은 먹) */
-:root { --novel: #2f5d62; --novel-soft: rgba(47, 93, 98, 0.09); --script: #8a2e2a; --script-soft: rgba(138, 46, 42, 0.08); }
-:root[data-theme="ink"] { --novel: #8cc3c7; --novel-soft: rgba(140, 195, 199, 0.12); --script: #e0897f; --script-soft: rgba(224, 137, 127, 0.12); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="paper"]) { --novel: #8cc3c7; --novel-soft: rgba(140, 195, 199, 0.12); --script: #e0897f; --script-soft: rgba(224, 137, 127, 0.12); } }
+/* 형식 색: 단편 소설(청록 먹) / 단편 시나리오(붉은 먹) / 단편 희곡(자주 먹) */
+:root { --novel: #2f5d62; --novel-soft: rgba(47, 93, 98, 0.09); --script: #8a2e2a; --script-soft: rgba(138, 46, 42, 0.08); --play: #6a4c8a; --play-soft: rgba(106, 76, 138, 0.1); }
+:root[data-theme="ink"] { --novel: #8cc3c7; --novel-soft: rgba(140, 195, 199, 0.12); --script: #e0897f; --script-soft: rgba(224, 137, 127, 0.12); --play: #c9a8f0; --play-soft: rgba(201, 168, 240, 0.14); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="paper"]) { --novel: #8cc3c7; --novel-soft: rgba(140, 195, 199, 0.12); --script: #e0897f; --script-soft: rgba(224, 137, 127, 0.12); --play: #c9a8f0; --play-soft: rgba(201, 168, 240, 0.14); } }
 .fmt { font-style: normal; font-family: var(--sans); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em; padding: 1px 7px; border-radius: 2px; white-space: nowrap; }
 .fmt-novel.fmt { color: var(--novel); background: var(--novel-soft); }
 .fmt-script.fmt { color: var(--script); background: var(--script-soft); }
+.fmt-play.fmt { color: var(--play); background: var(--play-soft); }
 .work.fmt-novel .num { color: var(--novel); }
 .work.fmt-script .num { color: var(--script); }
+.work.fmt-play .num { color: var(--play); }
 .work { border-left: 3px solid transparent; padding-left: 10px; }
 .work.fmt-novel { border-left-color: var(--novel); }
 .work.fmt-script { border-left-color: var(--script); }
+.work.fmt-play { border-left-color: var(--play); }
 .legend { display: inline-flex; gap: 6px; }
 .stamp { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0 0 6px; font-family: var(--sans); font-size: 0.78rem; color: var(--muted); }
 .stamp time { letter-spacing: 0.04em; }
@@ -128,8 +131,10 @@
 .tag[aria-pressed="true"] small { color: inherit; opacity: 0.7; }
 .fmt-tag.fmt-novel { color: var(--novel); border-color: var(--novel); }
 .fmt-tag.fmt-script { color: var(--script); border-color: var(--script); }
+.fmt-tag.fmt-play { color: var(--play); border-color: var(--play); }
 .fmt-tag[aria-pressed="true"].fmt-novel { background: var(--novel); color: var(--paper); }
 .fmt-tag[aria-pressed="true"].fmt-script { background: var(--script); color: var(--paper); }
+.fmt-tag[aria-pressed="true"].fmt-play { background: var(--play); color: var(--paper); }
 
 /* 작품에 대해 묻기 */
 .ask { margin: 26px 0 0; padding: 18px 16px 14px; background: var(--card); border: 1px solid var(--rule); border-radius: 4px; }
@@ -150,21 +155,21 @@
 :root {
   --paper: #c4c7c1; --ink: #20221f; --ink-2: #3b3f3a; --muted: #5b615b; --rule: #a2a7a0;
   --accent: #3f514b; --accent-soft: rgba(63, 81, 75, 0.14); --card: #d2d4cf; --on-ink: #c4c7c1;
-  --novel: #557b78; --novel-soft: rgba(85, 123, 120, 0.1); --script: #7b5d57; --script-soft: rgba(123, 93, 87, 0.1);
+  --novel: #557b78; --novel-soft: rgba(85, 123, 120, 0.1); --script: #7b5d57; --script-soft: rgba(123, 93, 87, 0.1); --play: #6a4c8a; --play-soft: rgba(106, 76, 138, 0.1);
   --serif: 'Noto Serif KR', 'Gowun Batang', serif; --display: 'Pretendard', system-ui, sans-serif;
   color-scheme: light;
 }
 :root[data-theme="ink"] {
   --paper: #111b2a; --ink: #edf4fb; --ink-2: #c5d2e1; --muted: #91a4b9; --rule: #2d4057;
   --accent: #ff9a88; --accent-soft: rgba(255, 154, 136, 0.13); --card: #182638; --on-ink: #111b2a;
-  --novel: #73d4d0; --novel-soft: rgba(115, 212, 208, 0.14); --script: #ff9a88; --script-soft: rgba(255, 154, 136, 0.14);
+  --novel: #73d4d0; --novel-soft: rgba(115, 212, 208, 0.14); --script: #ff9a88; --script-soft: rgba(255, 154, 136, 0.14); --play: #c9a8f0; --play-soft: rgba(201, 168, 240, 0.14);
   color-scheme: dark;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="paper"]) {
     --paper: #111b2a; --ink: #edf4fb; --ink-2: #c5d2e1; --muted: #91a4b9; --rule: #2d4057;
     --accent: #ff9a88; --accent-soft: rgba(255, 154, 136, 0.13); --card: #182638; --on-ink: #111b2a;
-    --novel: #73d4d0; --novel-soft: rgba(115, 212, 208, 0.14); --script: #ff9a88; --script-soft: rgba(255, 154, 136, 0.14);
+    --novel: #73d4d0; --novel-soft: rgba(115, 212, 208, 0.14); --script: #ff9a88; --script-soft: rgba(255, 154, 136, 0.14); --play: #c9a8f0; --play-soft: rgba(201, 168, 240, 0.14);
     color-scheme: dark;
   }
 }
