@@ -1,17 +1,15 @@
 // tools/build-pages.mjs가 만든 파일 — 손으로 고치지 말 것
 window.BOOK_STATS = {
   "last-bloodline": {
-    "read": 14,
+    "read": 19,
     "listen": null,
     "firstLine": "내 뒤는 자식들에게 주지 않겠다. 내가 만든 것들 가운데서 고르겠다.",
     "chapters": [
-      "Part 2",
-      "Stay",
-      "그리고, 남겨진 것들",
-      "3인칭의 필요성",
-      "멀어지다",
-      "Ocean of Light",
-      "그리워하려고 해"
+      "규칙",
+      "소리",
+      "쉬는 시간",
+      "최종관문",
+      "혈족"
     ]
   },
   "tuning": {
