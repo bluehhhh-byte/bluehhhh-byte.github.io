@@ -1,0 +1,20 @@
+{
+  "allowed_user_ids": [
+    111111111
+  ],
+  "allowed_chat_ids": [
+    111111111,
+    -1002222222222
+  ],
+  "command_chat_id": 111111111,
+  "link_chat_id": -1002222222222,
+  "db_path": "bridge.db",
+  "orca_bot_name": "살바엔",
+  "orca_cmd": "orca",
+  "poll_timeout": 30,
+  "watch_interval": 30,
+  "credential_target": "orca-telegram-bridge",
+  "log_path": "bridge.log",
+  "nightly_log_path": "nightly.log",
+  "vault_links_dir": "C:\\path\\to\\vault\\Links"
+}

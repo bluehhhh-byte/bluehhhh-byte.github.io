@@ -1,0 +1,6 @@
+__pycache__/
+*.db
+*.db-*
+*.log
+config.json
+mailbox_seen.json
