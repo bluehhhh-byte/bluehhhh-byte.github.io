@@ -1,28 +1,25 @@
 <!doctype html>
-<html lang="ko">
+<html lang="ko" data-theme="ink">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta id="themeColor" name="theme-color" content="#c4c7c1" />
+  <meta name="theme-color" content="#111b2a" />
   <meta name="description" content="단편선 — 단편 소설과 단편 시나리오를 모은 서재. 작품에 대해 무엇이든 물어볼 수 있어요." />
   <meta property="og:title" content="단편선" />
   <meta property="og:description" content="단편 소설과 단편 시나리오를 모은 서재. 작품에 대해 무엇이든 물어볼 수 있어요." />
   <meta property="og:type" content="website" />
   <title>단편선</title>
-  <!-- 저장된 테마를 그리기 전에 적용 (깜빡임 방지) -->
-  <script>try { var t = localStorage.getItem('library_theme_v1'); if (t === 'ink' || t === 'paper') document.documentElement.setAttribute('data-theme', t); } catch (e) {}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Serif+KR:wght@300;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-  <link rel="stylesheet" href="styles.css?v=20261208-theme-toggle-v2" />
+  <link rel="stylesheet" href="styles.css?v=20261208-shelf-route-v3" />
 </head>
 <body>
 <div class="wrap">
   <div class="topline">
     <span id="libStatus"></span>
-    <button class="theme-btn" id="themeBtn" type="button" aria-pressed="false">먹색 서재</button>
-    <a class="collection-link" href="unfinished.html">미완성 작품</a>
+    <a class="theme-btn" href="unfinished.html">종이 서재</a>
   </div>
 
   <header class="masthead">
@@ -64,8 +61,8 @@
 </div>
 
 <!-- bump ?v= on every release (Pages max-age=600) -->
-<script src="book-stats.js?v=20261208-theme-toggle-v2"></script>
-<script src="books.js?v=20261208-theme-toggle-v2"></script>
-<script src="app.js?v=20261208-theme-toggle-v2"></script>
+<script src="book-stats.js?v=20261208-shelf-route-v3"></script>
+<script src="books.js?v=20261208-shelf-route-v3"></script>
+<script src="app.js?v=20261208-shelf-route-v3"></script>
 </body>
 </html>

@@ -132,33 +132,6 @@
     if (el) el.scrollIntoView({ block: 'start' });
   }
 
-  // 사용자가 고른 색을 기억하고, 선택 전에는 기기 설정을 따른다.
-  const themeQuery = window.matchMedia('(prefers-color-scheme: dark)');
-  function applyTheme(theme) {
-    if (theme === 'ink' || theme === 'paper') document.documentElement.setAttribute('data-theme', theme);
-    else document.documentElement.removeAttribute('data-theme');
-    const isInk = theme ? theme === 'ink' : themeQuery.matches;
-    const themeBtn = $('themeBtn');
-    if (themeBtn) {
-      themeBtn.textContent = isInk ? '종이 서재' : '먹색 서재';
-      themeBtn.setAttribute('aria-pressed', String(isInk));
-    }
-    const themeColor = $('themeColor');
-    if (themeColor) themeColor.setAttribute('content', isInk ? '#111b2a' : '#c4c7c1');
-  }
-  const savedTheme = store.get('library_theme_v1');
-  applyTheme(savedTheme === 'ink' || savedTheme === 'paper' ? savedTheme : null);
-  $('themeBtn').addEventListener('click', () => {
-    const isInk = document.documentElement.getAttribute('data-theme') === 'ink'
-      || (!document.documentElement.hasAttribute('data-theme') && themeQuery.matches);
-    const nextTheme = isInk ? 'paper' : 'ink';
-    store.set('library_theme_v1', nextTheme);
-    applyTheme(nextTheme);
-  });
-  themeQuery.addEventListener?.('change', () => {
-    if (!store.get('library_theme_v1')) applyTheme(null);
-  });
-
   // 질문 창은 완성작 기준으로 답하므로 미완성 서재에서는 숨긴다
   if (UNFINISHED) {
     document.querySelector('.ask').hidden = true;

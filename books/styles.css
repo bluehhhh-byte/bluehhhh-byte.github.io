@@ -182,7 +182,6 @@ a.theme-btn { display: inline-flex; align-items: center; text-decoration: none; 
 .topline .theme-btn { white-space: nowrap; }
 .theme-btn[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
 .theme-btn:hover, .theme-btn:focus-visible { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
-.collection-link { font: 0.8rem var(--sans); white-space: nowrap; text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .masthead { padding-top: 36px; }
 .masthead h1 { font-size: clamp(2.5rem, 15vw, 5.4rem); letter-spacing: -0.06em; }
 .masthead-title { gap: 24px; }
