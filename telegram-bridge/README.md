@@ -7,3 +7,10 @@
 - 토큰: Windows 자격 증명 관리자 Generic 항목 `orca-telegram-bridge`(대상 이름은 `credential_target`). 등록: `cmdkey /generic:orca-telegram-bridge /user:bot /pass` (입력 프롬프트, 화면에 안 남음).
 - 실행: `python -m tgbridge --config config.json`
 - 테스트: `python -m unittest discover -s tests -t . -v`
+
+## 피클 우편함 연동 (2단계)
+- 편지 도착 알림: `scripts/check-mailbox.ps1`이 `to-claude/` 새 편지를 찾으면 살바엔 Orca 메일과 함께 `python -m tgbridge.pickle_notify`로 텔레그램 알림을 outbox에 넣는다(사장님 개인 대화 `command_chat_id`, 제목·보낸 쪽·파일명만). 실제 발송은 상시 실행 중인 브리지가 한다.
+- 사장님 답 전달: 개인 대화에서 `피클에게 전해 <내용>`(또는 `피클한테 전해줘 …`) → `to-pickle/<날짜>-from-owner-tg<메시지ID>.md`를 `gh api` PUT으로 만든다. 승인 단계 없음. 살바엔에게는 넘기지 않는다.
+  - 토큰·키·비밀번호로 보이는 내용이 있으면 저장·전송하지 않고 종류만 알린다.
+  - 전달 기록은 `bridge.db`의 `pickle_relays`(메시지마다 한 줄, 중복 무시). 저장소에 같은 파일이 이미 있으면 보낸 것으로 친다. 저장소 장애 시 대기열에 남았다가 다시 보낸다.
+- 설정(선택): `pickle_repo`(기본 `bluehhhh-byte/pickle-claude-bridge`), `gh_cmd`(기본 `gh`). gh 로그인 계정에 이 저장소 쓰기 권한이 필요하다.

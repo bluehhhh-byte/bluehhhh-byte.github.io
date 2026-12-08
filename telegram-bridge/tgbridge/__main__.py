@@ -6,6 +6,7 @@ from . import db
 from .bridge import Bridge
 from .config import ConfigError, load_config
 from .logmask import setup_logging
+from .pickle_mail import DEFAULT_REPO, GhRepoClient
 from .orca_client import OrcaClient, make_sender_finder
 from .secrets_store import TokenUnavailable, WindowsCredentialProvider
 from .telegram_api import TelegramClient
@@ -29,7 +30,8 @@ def main(argv=None):
         return 2
     conn = db.connect(cfg.db_path)
     orca = OrcaClient(cfg.orca_bot_name, cfg.orca_cmd, sender_handle=make_sender_finder(cfg.orca_cmd))
-    Bridge(cfg, conn, TelegramClient(tp), orca).run_forever()
+    pickle = GhRepoClient(cfg.extra.get("pickle_repo", DEFAULT_REPO), cfg.extra.get("gh_cmd", "gh"))
+    Bridge(cfg, conn, TelegramClient(tp), orca, pickle_repo=pickle).run_forever()
 
 
 if __name__ == "__main__":

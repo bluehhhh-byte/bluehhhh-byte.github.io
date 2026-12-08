@@ -29,6 +29,12 @@ CREATE TABLE IF NOT EXISTS item_versions (number INTEGER PRIMARY KEY, version IN
 CREATE TABLE IF NOT EXISTS audit_log (
   id INTEGER PRIMARY KEY AUTOINCREMENT, at REAL NOT NULL,
   update_id INTEGER, chat_id INTEGER, user_id INTEGER, result TEXT NOT NULL);
+CREATE TABLE IF NOT EXISTS pickle_relays (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  chat_id INTEGER NOT NULL, message_id INTEGER NOT NULL,
+  path TEXT NOT NULL, letter TEXT NOT NULL, state TEXT NOT NULL DEFAULT 'pending',
+  attempts INTEGER NOT NULL DEFAULT 0, last_error TEXT, created_at REAL NOT NULL, sent_at REAL,
+  UNIQUE (chat_id, message_id));
 """
 
 

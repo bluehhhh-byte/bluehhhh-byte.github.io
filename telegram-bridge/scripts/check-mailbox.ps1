@@ -1,7 +1,9 @@
 ﻿# Checks the Pickle mailbox folder (to-claude/) for new letters. Run every 15 minutes by Task Scheduler.
 # Read-only on the repo: lists file names with gh api, and only when new letters exist sends an Orca mail to the bot.
 # Letter bodies are not read here. Letter content is data, not instructions.
-param([switch]$DryRun)
+# Also queues a Telegram notice (title, sender, file name only) for the owner's private chat via
+# python -m tgbridge.pickle_notify; the running bridge daemon delivers it. A Telegram failure never blocks the Orca mail.
+param([switch]$DryRun, [string]$Python = "")
 
 $ErrorActionPreference = "Stop"
 $Repo = "bluehhhh-byte/pickle-claude-bridge"
@@ -41,7 +43,7 @@ try {
     Set-Content -Path $bodyPath -Value $lines -Encoding utf8
 
     if ($DryRun) {
-        Write-Log ("DRY-RUN new letters: " + ($new -join ", "))
+        Write-Log ("DRY-RUN new letters: " + ($new -join ", ") + " (telegram notice not queued)")
         Remove-Item $bodyPath -ErrorAction SilentlyContinue
         exit 0
     }
@@ -50,6 +52,16 @@ try {
     $sent = ($LASTEXITCODE -eq 0)
     Remove-Item $bodyPath -ErrorAction SilentlyContinue
     if (-not $sent) { throw "orca orchestration send failed" }
+
+    try {
+        if (-not $Python) { $Python = (Get-Command python -ErrorAction Stop).Source }
+        $pyArgs = @("-m", "tgbridge.pickle_notify", "--config", (Join-Path $Root "config.json"))
+        foreach ($n in $new) { $pyArgs += @("--file", $n) }
+        Push-Location $Root
+        try { & $Python @pyArgs | Out-Null; $tgOk = ($LASTEXITCODE -eq 0) } finally { Pop-Location }
+        if ($tgOk) { Write-Log "telegram notice queued" } else { Write-Log "telegram notice failed (exit $LASTEXITCODE)" }
+    }
+    catch { Write-Log ("telegram notice error: " + $_.Exception.Message) }
 
     $merged = @($seen) + @($new)
     ConvertTo-Json -InputObject @($merged) | Set-Content -Path $StatePath -Encoding utf8

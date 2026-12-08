@@ -2,7 +2,7 @@
 import logging
 import time
 
-from . import db
+from . import db, pickle_mail
 from .links import extract_urls, redact_message, sanitize_url
 from .orca_client import OrcaUnavailable
 from .telegram_api import TelegramError, split_text
@@ -13,8 +13,9 @@ STATUS_KO = {"needs_you": "Needs you", "in_progress": "진행 중", "waiting": "
 
 
 class Bridge:
-    def __init__(self, cfg, conn, tg, orca, sleep=time.sleep, now=time.time):
+    def __init__(self, cfg, conn, tg, orca, sleep=time.sleep, now=time.time, pickle_repo=None):
         self.cfg, self.conn, self.tg, self.orca = cfg, conn, tg, orca
+        self.pickle_repo = pickle_repo
         self.sleep, self.now = sleep, now
 
     # ---------- Phase 1: receive ----------
@@ -84,6 +85,9 @@ class Bridge:
         if not text.strip():
             db.audit(self.conn, uid, chat_id, user_id, "empty_command")
             return "empty"
+        relay = pickle_mail.parse_relay(text)
+        if relay is not None:
+            return self.queue_pickle_relay(uid, m, relay, user_id)
         cur = self.conn.execute(
             "INSERT OR IGNORE INTO command_queue(chat_id,message_id,sender_id,text,created_at) "
             "VALUES(?,?,?,?,?)", (chat_id, m["message_id"], user_id, redact_message(text), self.now()))
@@ -105,6 +109,55 @@ class Bridge:
             self.conn.execute("UPDATE command_queue SET state='sent', sent_at=? WHERE id=?", (self.now(), r["id"]))
             db.enqueue_notification(self.conn, "cmd-ack:%s:%s" % (r["chat_id"], r["message_id"]),
                                     r["chat_id"], "ack", "살바엔에게 전달했습니다.")
+            sent += 1
+        return sent
+
+    # ---------- Pickle relay: "피클에게 전해 <내용>" -> to-pickle/ ----------
+    def queue_pickle_relay(self, uid, m, content, user_id):
+        chat_id, mid = m["chat"]["id"], m["message_id"]
+        key = "pickle:%s:%s" % (chat_id, mid)
+        if not content:
+            db.audit(self.conn, uid, chat_id, user_id, "pickle_empty")
+            db.enqueue_notification(self.conn, key + ":empty", chat_id, "ack",
+                                    "피클에게 전할 내용이 비어 있습니다. '피클에게 전해 <내용>' 으로 보내 주세요.")
+            return "pickle_empty"
+        found = pickle_mail.find_secrets(content)
+        if found:
+            # Never stored, never sent. Only the kind is reported back.
+            db.audit(self.conn, uid, chat_id, user_id, "pickle_blocked_secret")
+            db.enqueue_notification(self.conn, key + ":blocked", chat_id, "ack",
+                                    "비밀 값으로 보이는 내용(%s)이 있어 피클에게 보내지 않았습니다. "
+                                    "그 부분을 빼고 다시 보내 주세요." % ", ".join(found))
+            return "pickle_blocked"
+        if len(content) > pickle_mail.MAX_RELAY_CHARS:
+            db.audit(self.conn, uid, chat_id, user_id, "pickle_too_long")
+            db.enqueue_notification(self.conn, key + ":long", chat_id, "ack",
+                                    "내용이 너무 깁니다(%d자 이하로)." % pickle_mail.MAX_RELAY_CHARS)
+            return "pickle_too_long"
+        at = self.now()
+        cur = self.conn.execute(
+            "INSERT OR IGNORE INTO pickle_relays(chat_id,message_id,path,letter,created_at) VALUES(?,?,?,?,?)",
+            (chat_id, mid, pickle_mail.relay_path(at, mid), pickle_mail.render_letter(content, at), at))
+        db.audit(self.conn, uid, chat_id, user_id, "pickle_queued" if cur.rowcount else "pickle_duplicate")
+        self.flush_pickle()
+        return "pickle_queued" if cur.rowcount else "pickle_duplicate"
+
+    def flush_pickle(self):
+        if self.pickle_repo is None:
+            return 0
+        rows = self.conn.execute("SELECT * FROM pickle_relays WHERE state='pending' ORDER BY id").fetchall()
+        sent = 0
+        for r in rows:
+            try:
+                self.pickle_repo.put_new(r["path"], r["letter"], "owner -> pickle via telegram (tg %s)" % r["message_id"])
+            except pickle_mail.RepoError as e:
+                self.conn.execute("UPDATE pickle_relays SET attempts=attempts+1,last_error=? WHERE id=?",
+                                  (str(e)[:300], r["id"]))
+                log.warning("pickle relay %s stays queued: %s", r["id"], e)
+                break
+            self.conn.execute("UPDATE pickle_relays SET state='sent', sent_at=? WHERE id=?", (self.now(), r["id"]))
+            db.enqueue_notification(self.conn, "pickle:%s:%s:sent" % (r["chat_id"], r["message_id"]),
+                                    r["chat_id"], "ack", "피클에게 보냈습니다: " + r["path"])
             sent += 1
         return sent
 
@@ -202,6 +255,7 @@ class Bridge:
                 log.warning("poll error: %s", e)
                 self.sleep(5)
             self.flush_commands()
+            self.flush_pickle()
             if self.now() - last_watch >= self.cfg.watch_interval:
                 self.watch_items_once()
                 last_watch = self.now()
