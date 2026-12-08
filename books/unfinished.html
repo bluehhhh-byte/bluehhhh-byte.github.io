@@ -3,26 +3,26 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#f6f1e7" media="(prefers-color-scheme: light)" />
-  <meta name="theme-color" content="#15130f" media="(prefers-color-scheme: dark)" />
+  <meta id="themeColor" name="theme-color" content="#c4c7c1" />
   <meta name="description" content="단편선 미완성 서재 — 아직 끝나지 않은 작품들을 읽을 수 있어요." />
   <meta property="og:title" content="미완성 — 단편선" />
   <meta property="og:description" content="아직 끝나지 않은 작품들을 모은 서재." />
   <meta property="og:type" content="website" />
   <title>미완성 — 단편선</title>
   <!-- 저장된 테마를 그리기 전에 적용 (깜빡임 방지) -->
-  <script>document.documentElement.setAttribute('data-theme', 'paper');</script>
+  <script>try { var t = localStorage.getItem('library_theme_v1'); if (t === 'ink' || t === 'paper') document.documentElement.setAttribute('data-theme', t); } catch (e) {}</script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Serif+KR:wght@300;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
-  <link rel="stylesheet" href="styles.css?v=20261208-app-cache-fix" />
+  <link rel="stylesheet" href="styles.css?v=20261208-theme-toggle-v2" />
 </head>
 <body>
 <div class="wrap">
   <div class="topline">
     <span id="libStatus"></span>
-    <a class="theme-btn" href="./">먹색 서재</a>
+    <button class="theme-btn" id="themeBtn" type="button" aria-pressed="false">먹색 서재</button>
+    <a class="collection-link" href="./">완성 작품</a>
   </div>
 
   <header class="masthead">
@@ -65,8 +65,8 @@
 
 <!-- bump ?v= on every release (Pages max-age=600) -->
 <script>window.LIB_MODE = 'unfinished';</script>
-<script src="book-stats.js?v=20261208-app-cache-fix"></script>
-<script src="books.js?v=20261208-app-cache-fix"></script>
-<script src="app.js?v=20261208-app-cache-fix"></script>
+<script src="book-stats.js?v=20261208-theme-toggle-v2"></script>
+<script src="books.js?v=20261208-theme-toggle-v2"></script>
+<script src="app.js?v=20261208-theme-toggle-v2"></script>
 </body>
 </html>
