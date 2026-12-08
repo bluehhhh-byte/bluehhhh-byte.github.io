@@ -16,7 +16,8 @@ from .links import extract_urls, redact_message, sanitize_url
 from .orca_client import OrcaUnavailable, subprocess_runner
 
 log = logging.getLogger("tgbridge.slack")
-DEFAULT_CHANNEL = "#보관소"
+# #보관소 by ref: the bot cannot resolve the Korean #name (not_found), the channel ID works.
+DEFAULT_CHANNEL = "slack:T0CR9DE9VAL:C0CQJ9E51GS"
 # Slack mrkdwn wraps links as <url> or <url|label>.
 SLACK_LINK_RE = re.compile(r"<(https?://[^>|\s]+)(?:\|[^>]*)?>", re.IGNORECASE)
 MISSING_RE = re.compile(r"not[ _]in[ _]channel|not a member|not_in_channel|channel_not_found|"
@@ -145,7 +146,7 @@ class SlackArchive:
 
 
 def main(argv=None):
-    """python -m tgbridge.slack_links --db links.db [--channel '#보관소']"""
+    """python -m tgbridge.slack_links --db links.db [--channel slack:T…:C…]"""
     import argparse
     import sys
     ap = argparse.ArgumentParser()

@@ -55,7 +55,7 @@ class SlackLinks(unittest.TestCase):
         self.assertEqual((r[0]["url"], r[0]["raw_message"], r[0]["source"]),
                          ("https://a.com/x", "좋은 글 <https://a.com/x>", "slack"))
         self.assertEqual(r[0]["classification_status"], "pending")  # not classified here
-        self.assertEqual(fake.calls[0][:4], ["orca", "slack", "read", "#보관소"])
+        self.assertEqual(fake.calls[0][:4], ["orca", "slack", "read", "slack:T0CR9DE9VAL:C0CQJ9E51GS"])
         self.assertEqual(fake.posts, [(REF % "1.1", "링크 1개 저장")])
 
     def test_same_url_saved_once(self):
