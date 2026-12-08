@@ -14,3 +14,10 @@
   - 토큰·키·비밀번호로 보이는 내용이 있으면 저장·전송하지 않고 종류만 알린다.
   - 전달 기록은 `bridge.db`의 `pickle_relays`(메시지마다 한 줄, 중복 무시). 저장소에 같은 파일이 이미 있으면 보낸 것으로 친다. 저장소 장애 시 대기열에 남았다가 다시 보낸다.
 - 설정(선택): `pickle_repo`(기본 `bluehhhh-byte/pickle-claude-bridge`), `gh_cmd`(기본 `gh`). gh 로그인 계정에 이 저장소 쓰기 권한이 필요하다.
+
+## Slack #보관소 링크 저장
+
+`python -m tgbridge.slack_links --db <links.db>` 는 Slack `#보관소` 채널 메시지의 URL과 원문을
+텔레그램과 같은 `links` 표에 저장하고(`source='slack'`, 분류 안 함), 같은 URL은 한 번만 저장하며,
+결과를 그 메시지 스레드에 회신한다. `orca slack` 을 쓰므로 Orca 봇의 채팅이나 자동 실행에서 돌려야 한다.
+채널이 없거나 봇이 초대되지 않았으면 종료 코드 3과 함께 그 사실을 출력한다.

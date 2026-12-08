@@ -60,6 +60,7 @@ LINK_COLUMNS = [
     ("classified_model", "TEXT"),
     ("exported_at", "REAL"),
     ("note_path", "TEXT"),
+    ("source", "TEXT NOT NULL DEFAULT 'telegram'"),  # telegram | slack
 ]
 
 
@@ -91,3 +92,24 @@ def enqueue_notification(conn, dedupe_key, chat_id, kind, text):
     cur = conn.execute("INSERT OR IGNORE INTO outbox_notifications(dedupe_key,chat_id,kind,text,created_at) "
                        "VALUES(?,?,?,?,?)", (dedupe_key, chat_id, kind, text, time.time()))
     return cur.rowcount == 1
+
+
+def save_links(conn, chat_id, message_id, sender_id, raw_message, cleaned, now,
+               update_id=None, source="telegram", dedupe_url=False):
+    """Shared link store for every source (Telegram, Slack).
+    cleaned: list of (url, removed_param_names). Returns (new, duplicate) counts.
+    dedupe_url=True skips a URL already in the DB from any source/message."""
+    new = dup = 0
+    for i, (c, removed) in enumerate(cleaned):
+        if dedupe_url and conn.execute("SELECT 1 FROM links WHERE url=? LIMIT 1", (c,)).fetchone():
+            dup += 1
+            continue
+        cur = conn.execute(
+            "INSERT OR IGNORE INTO links(chat_id,message_id,url_index,update_id,sender_id,url,"
+            "removed_params,raw_message,received_at,source) VALUES(?,?,?,?,?,?,?,?,?,?)",
+            (chat_id, message_id, i, update_id, sender_id, c, ",".join(removed), raw_message, now, source))
+        if cur.rowcount:
+            new += 1
+        else:
+            dup += 1
+    return new, dup

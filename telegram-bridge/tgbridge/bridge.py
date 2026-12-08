@@ -55,14 +55,8 @@ class Bridge:
         for u, (c, removed) in zip(urls, cleaned):
             if removed:
                 raw = raw.replace(u, c)  # keep sensitive query values out of the raw copy too
-        new = 0
-        for i, (c, removed) in enumerate(cleaned):
-            cur = self.conn.execute(
-                "INSERT OR IGNORE INTO links(chat_id,message_id,url_index,update_id,sender_id,url,"
-                "removed_params,raw_message,received_at) VALUES(?,?,?,?,?,?,?,?,?)",
-                (m["chat"]["id"], m["message_id"], i, update_id, m["from"]["id"], c,
-                 ",".join(removed), raw, self.now()))
-            new += cur.rowcount
+        new, _ = db.save_links(self.conn, m["chat"]["id"], m["message_id"], m["from"]["id"], raw,
+                               cleaned, self.now(), update_id=update_id, source="telegram")
         return new
 
     def _ack_link(self, chat_id, message_id, n):

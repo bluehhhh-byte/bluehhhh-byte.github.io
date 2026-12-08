@@ -1,0 +1,108 @@
+import json
+import unittest
+
+from tests.fakes import LINK_CHAT, OWNER, make, msg
+from tgbridge import db
+from tgbridge.orca_client import OrcaUnavailable
+from tgbridge.slack_links import SlackArchive, SlackChannelUnavailable, slack_text_urls
+
+REF = "slack:T1:C9:%s"
+
+
+class FakeOrcaSlack:
+    def __init__(self, messages=None, fail=None):
+        self.messages, self.fail, self.calls, self.posts = messages or [], fail, [], []
+
+    def __call__(self, args, timeout=60):
+        self.calls.append(args)
+        if self.fail:
+            raise OrcaUnavailable(self.fail)
+        if args[1:3] == ["slack", "read"]:
+            return json.dumps({"result": {"messages": self.messages}})
+        if args[1:3] == ["slack", "post"]:
+            with open(args[args.index("--text-file") + 1], encoding="utf-8") as f:
+                self.posts.append((args[3], f.read()))
+            return "{}"
+        raise AssertionError(args)
+
+
+def smsg(ts, text, **kw):
+    d = {"ref": REF % ts, "text": text, "user": "U1", "channel": "C9"}
+    d.update(kw)
+    return d
+
+
+def rows(conn):
+    return conn.execute("SELECT * FROM links ORDER BY id").fetchall()
+
+
+class SlackLinks(unittest.TestCase):
+    def setUp(self):
+        self.conn = db.connect(":memory:")
+
+    def arc(self, fake):
+        return SlackArchive(self.conn, runner=fake, now=lambda: 5.0)
+
+    def test_extract_slack_mrkdwn(self):
+        self.assertEqual(slack_text_urls("봐 <https://a.com/x|a.com> 와 https://b.org/y."),
+                         ["https://a.com/x", "https://b.org/y"])
+
+    def test_saves_url_and_raw_and_replies_in_thread(self):
+        fake = FakeOrcaSlack([smsg("1.1", "좋은 글 <https://a.com/x>")])
+        self.arc(fake).sync_once()
+        r = rows(self.conn)
+        self.assertEqual(len(r), 1)
+        self.assertEqual((r[0]["url"], r[0]["raw_message"], r[0]["source"]),
+                         ("https://a.com/x", "좋은 글 <https://a.com/x>", "slack"))
+        self.assertEqual(r[0]["classification_status"], "pending")  # not classified here
+        self.assertEqual(fake.calls[0][:4], ["orca", "slack", "read", "#보관소"])
+        self.assertEqual(fake.posts, [(REF % "1.1", "링크 1개 저장")])
+
+    def test_same_url_saved_once(self):
+        fake = FakeOrcaSlack([smsg("1.1", "https://a.com/x"), smsg("2.2", "다시 https://a.com/x 와 https://c.io")])
+        self.arc(fake).sync_once()
+        self.assertEqual([x["url"] for x in rows(self.conn)], ["https://a.com/x", "https://c.io"])
+        self.assertEqual(fake.posts[1], (REF % "2.2", "링크 1개 저장, 이미 저장된 링크 1개"))
+
+    def test_rerun_does_not_reprocess(self):
+        fake = FakeOrcaSlack([smsg("1.1", "https://a.com/x")])
+        a = self.arc(fake)
+        a.sync_once()
+        a.sync_once()
+        self.assertEqual(len(rows(self.conn)), 1)
+        self.assertEqual(len(fake.posts), 1)
+
+    def test_no_url_and_bot_messages_ignored(self):
+        fake = FakeOrcaSlack([smsg("1.1", "그냥 메모"), smsg("2.2", "https://z.com", bot=True)])
+        self.assertEqual(self.arc(fake).sync_once(), [])
+        self.assertEqual(rows(self.conn), [])
+        self.assertEqual(fake.posts, [])
+
+    def test_shares_db_with_telegram(self):
+        b = make()
+        b.tg.updates = [msg(1, LINK_CHAT, OWNER, "https://a.com/x")]
+        b.poll_once()
+        fake = FakeOrcaSlack([smsg("1.1", "https://a.com/x")])
+        SlackArchive(b.conn, runner=fake).sync_once()
+        self.assertEqual([x["source"] for x in rows(b.conn)], ["telegram"])
+        self.assertEqual(fake.posts, [(REF % "1.1", "이미 저장된 링크 1개")])
+
+    def test_sensitive_params_removed(self):
+        fake = FakeOrcaSlack([smsg("1.1", "https://a.com/x?id=3&token=abc")])
+        self.arc(fake).sync_once()
+        r = rows(self.conn)[0]
+        self.assertEqual((r["url"], r["removed_params"]), ("https://a.com/x?id=3", "token"))
+        self.assertNotIn("abc", r["raw_message"])
+
+    def test_missing_channel_or_not_invited_reported(self):
+        for err in ("exit 1: channel_not_found", "exit 1: This bot is not in #보관소. Invite it first."):
+            with self.assertRaises(SlackChannelUnavailable):
+                self.arc(FakeOrcaSlack(fail=err)).sync_once()
+
+    def test_other_orca_errors_propagate(self):
+        with self.assertRaises(OrcaUnavailable):
+            self.arc(FakeOrcaSlack(fail="exit 1: timeout")).sync_once()
+
+
+if __name__ == "__main__":
+    unittest.main()
