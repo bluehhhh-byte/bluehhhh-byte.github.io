@@ -79,12 +79,34 @@ class SlackArchive:
                 raise SlackChannelUnavailable("%s: %s" % (self.channel, str(e)[:300]))
             raise
 
-    def read(self):
-        out = self._call([self.cmd, "slack", "read", self.channel, "--limit", str(self.limit), "--json"])
+    def _read_place(self, place):
+        out = self._call([self.cmd, "slack", "read", place, "--limit", str(self.limit), "--json"])
         try:
             return _messages(json.loads(out))
         except ValueError:
             raise OrcaUnavailable("orca slack read gave non-JSON output")
+
+    def read(self):
+        """Channel messages plus the replies in each of their threads (a channel read does not
+        include thread replies). Duplicated refs (a thread repeats its parent) are dropped."""
+        top = self._read_place(self.channel)
+        out, seen = [], set()
+        for m in top:
+            if not isinstance(m, dict):
+                continue
+            ref = _field(m, "ref", "messageRef", "id")
+            batch = [m]
+            if ref:
+                try:
+                    batch += self._read_place(str(ref))
+                except OrcaUnavailable as e:
+                    log.warning("slack thread read failed for %s: %s", ref, str(e)[:200])
+            for x in batch:
+                r = isinstance(x, dict) and _field(x, "ref", "messageRef", "id")
+                if r and r not in seen:
+                    seen.add(r)
+                    out.append(x)
+        return out
 
     def reply(self, ref, text):
         fd, path = tempfile.mkstemp(prefix="slack-reply-", suffix=".txt")

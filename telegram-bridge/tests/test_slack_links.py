@@ -10,15 +10,19 @@ REF = "slack:T1:C9:%s"
 
 
 class FakeOrcaSlack:
-    def __init__(self, messages=None, fail=None):
+    def __init__(self, messages=None, fail=None, threads=None):
         self.messages, self.fail, self.calls, self.posts = messages or [], fail, [], []
+        self.threads = threads
 
     def __call__(self, args, timeout=60):
         self.calls.append(args)
         if self.fail:
             raise OrcaUnavailable(self.fail)
         if args[1:3] == ["slack", "read"]:
-            return json.dumps({"result": {"messages": self.messages}})
+            msgs = self.messages
+            if self.threads is not None and args[3].startswith("slack:"):
+                msgs = self.threads.get(args[3], [])
+            return json.dumps({"result": {"messages": msgs}})
         if args[1:3] == ["slack", "post"]:
             with open(args[args.index("--text-file") + 1], encoding="utf-8") as f:
                 self.posts.append((args[3], f.read()))
@@ -118,6 +122,27 @@ class SlackRealShape(unittest.TestCase):
         SlackArchive(conn, runner=fake, now=lambda: 5.0).sync_once()
         self.assertEqual([r["url"] for r in rows(conn)], ["https://a.com/y"])
         self.assertEqual([p[1] for p in fake.posts], ["링크 1개 저장", "이미 저장된 링크 1개"])
+
+
+class SlackThreads(unittest.TestCase):
+    def test_thread_replies_read_saved_once(self):
+        """The owner's real test: two replies in a thread, Slack-mangled endings."""
+        conn = db.connect(":memory:")
+        parent = "slack:T:C::100.1"
+        fake = FakeOrcaSlack(
+            [{"ref": parent, "author": "사람", "text": "보관소 기능을 구현해줘"}],
+            threads={parent: [
+                {"ref": parent, "author": "사람", "text": "보관소 기능을 구현해줘"},
+                {"ref": "slack:T:C:100.1:101.1", "author": "사람",
+                 "text": "`<https://example.com/t`를>"},
+                {"ref": "slack:T:C:100.1:102.1", "author": "사람",
+                 "text": "<https://example.com/t%60%EB%A1%9C|example.com/t`로> 올렸어"}]})
+        arc = SlackArchive(conn, channel="#c", runner=fake, now=lambda: 5.0)
+        arc.sync_once()
+        self.assertEqual([r["url"] for r in rows(conn)], ["https://example.com/t"])
+        self.assertEqual(fake.posts, [("slack:T:C:100.1:101.1", "링크 1개 저장"),
+                                      ("slack:T:C:100.1:102.1", "이미 저장된 링크 1개")])
+        self.assertEqual(arc.sync_once(), [])  # second sync: nothing new
 
 
 class SlackToObsidian(unittest.TestCase):
