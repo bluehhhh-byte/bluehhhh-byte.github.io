@@ -30,7 +30,8 @@ class SlackChannelUnavailable(Exception):
 
 def slack_text_urls(text):
     """URLs from Slack mrkdwn first, then plain URLs; order kept, duplicates dropped."""
-    urls = [m.group(1) for m in SLACK_LINK_RE.finditer(text or "")]
+    # Slack auto-links swallow a trailing backtick and the Korean after it ("...`로" -> %60%EB%A1%9C).
+    urls = [re.split(r"%60|`", m.group(1), 1)[0] for m in SLACK_LINK_RE.finditer(text or "")]
     plain = SLACK_LINK_RE.sub(" ", text or "")
     seen, out = set(), []
     for u in urls + extract_urls(plain):
@@ -100,7 +101,8 @@ class SlackArchive:
     def handle_message(self, m):
         """Store one Slack message. Returns reply text or None (nothing to do)."""
         ref = _field(m, "ref", "messageRef", "id")
-        if not ref or _field(m, "bot", "botId", "bot_id", "isBot") or m.get("subtype") == "bot_message":
+        # orca slack read marks bot/app posts with "app": true (author is only a display name).
+        if not ref or m.get("app") is True or _field(m, "bot", "botId", "bot_id", "isBot")                 or m.get("subtype") == "bot_message":
             return None
         seen_key = "slack_seen:%s" % ref
         if db.get_state(self.conn, seen_key):

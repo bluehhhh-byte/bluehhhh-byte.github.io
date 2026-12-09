@@ -108,6 +108,18 @@ if __name__ == "__main__":
     unittest.main()
 
 
+class SlackRealShape(unittest.TestCase):
+    def test_app_post_skipped_and_backtick_trimmed(self):
+        conn = db.connect(":memory:")
+        fake = FakeOrcaSlack([
+            {"ref": REF % "1.1", "author": "살바엔", "app": True, "text": "<https://a.com/x>"},
+            {"ref": REF % "1.2", "author": "사람", "text": "<https://a.com/y%60%EB%A1%9C>"},
+            {"ref": REF % "1.3", "author": "사람", "text": "다시 <https://a.com/y>"}])
+        SlackArchive(conn, runner=fake, now=lambda: 5.0).sync_once()
+        self.assertEqual([r["url"] for r in rows(conn)], ["https://a.com/y"])
+        self.assertEqual([p[1] for p in fake.posts], ["링크 1개 저장", "이미 저장된 링크 1개"])
+
+
 class SlackToObsidian(unittest.TestCase):
     """A Slack link goes through the same classify -> export path as a Telegram one."""
 
