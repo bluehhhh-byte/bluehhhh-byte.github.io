@@ -106,3 +106,39 @@ class SlackLinks(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SlackToObsidian(unittest.TestCase):
+    """A Slack link goes through the same classify -> export path as a Telegram one."""
+
+    def test_slack_row_exports_to_links_note(self):
+        import os
+        import tempfile
+        from tgbridge.classify import classify_row
+        from tgbridge.export import run_export
+        from tgbridge.fetch import FetchResult
+
+        class Model:
+            model = "fake"
+
+            def classify(self, _):
+                return json.dumps({"kind": "도구", "tags": ["테스트"]}, ensure_ascii=False)
+
+        conn = db.connect(":memory:")
+        SlackArchive(conn, runner=FakeOrcaSlack([smsg("1.1", "메모 <https://a.com/x>"),
+                                                 smsg("1.2", "또 <https://a.com/x>")]),
+                     now=lambda: 5.0).sync_once()
+        self.assertEqual(len(rows(conn)), 1)
+        ok = classify_row(conn, Model(), rows(conn)[0],
+                                     lambda u: FetchResult("A 제목", "설명", None), lambda: 6.0)
+        self.assertTrue(ok, rows(conn)[0]["last_error"])
+        with tempfile.TemporaryDirectory() as d:
+            links = os.path.join(d, "vault", "Links")
+            self.assertEqual(run_export(conn, links)["exported"], 1)
+            names = os.listdir(links)
+            self.assertEqual(names, ["1-A 제목.md"])
+            with open(os.path.join(links, names[0]), encoding="utf-8") as f:
+                text = f.read()
+        self.assertIn('url: "https://a.com/x"', text)
+        self.assertIn('sender: "U1"', text)
+        self.assertIn("메모", text)

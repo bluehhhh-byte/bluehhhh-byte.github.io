@@ -21,3 +21,6 @@
 텔레그램과 같은 `links` 표에 저장하고(`source='slack'`, 분류 안 함), 같은 URL은 한 번만 저장하며,
 결과를 그 메시지 스레드에 회신한다. `orca slack` 을 쓰므로 Orca 봇의 채팅이나 자동 실행에서 돌려야 한다.
 채널이 없거나 봇이 초대되지 않았으면 종료 코드 3과 함께 그 사실을 출력한다.
+옵시디언 반영: `--db` 를 운영 DB(`C:\Users\psych\.orca\bots\bot\telegram-bridge\bridge.db`, config의 `db_path`)로 주면
+텔레그램 링크와 똑같이 밤 작업(`TelegramBridge-Nightly`, 03:00–05:00 분류 후 내보내기)이 `vault\Links` 에 `<id>-<제목>.md` 노트를 만든다.
+임시 DB를 쓰면 노트가 생기지 않는다.
