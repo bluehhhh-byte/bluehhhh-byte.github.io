@@ -135,9 +135,11 @@ class SlackToObsidian(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             links = os.path.join(d, "vault", "Links")
             self.assertEqual(run_export(conn, links)["exported"], 1)
-            names = os.listdir(links)
+            self.assertEqual(os.listdir(links), [])  # Telegram folder untouched
+            seo = os.path.join(d, "vault", "Seo")
+            names = os.listdir(seo)
             self.assertEqual(names, ["1-A 제목.md"])
-            with open(os.path.join(links, names[0]), encoding="utf-8") as f:
+            with open(os.path.join(seo, names[0]), encoding="utf-8") as f:
                 text = f.read()
         self.assertIn('url: "https://a.com/x"', text)
         self.assertIn('sender: "U1"', text)

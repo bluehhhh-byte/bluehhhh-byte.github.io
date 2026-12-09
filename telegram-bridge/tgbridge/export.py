@@ -19,6 +19,7 @@ from .logmask import mask
 log = logging.getLogger("tgbridge.export")
 
 DEFAULT_LINKS_DIR = r"C:\Users\psych\orca\workspaces\2nd Brain\vault\Links"
+SLACK_DIR_NAME = "Seo"  # owner choice: Slack notes go to vault/Seo, Telegram stays in vault/Links
 AUTO_START, AUTO_END = "<!-- auto:start -->", "<!-- auto:end -->"
 FM_KEYS = ("link_id", "url", "kind", "status", "tags", "sender", "sent_at", "classified_at",
            "classified_model")
@@ -191,13 +192,17 @@ def export_row(conn, links_dir, row, replace=os.replace, now=None):
 def run_export(conn, links_dir=DEFAULT_LINKS_DIR, all_rows=False, replace=os.replace):
     links_dir = check_links_dir(links_dir)
     os.makedirs(links_dir, exist_ok=True)
+    slack_dir = os.path.join(os.path.dirname(links_dir), SLACK_DIR_NAME)
     where = "classification_status='done'"
     if not all_rows:
         where += " AND (exported_at IS NULL OR exported_at < classified_at)"
     ok, failed = 0, 0
     for row in conn.execute("SELECT * FROM links WHERE %s ORDER BY id" % where).fetchall():
         try:
-            export_row(conn, links_dir, row, replace=replace)
+            is_slack = "source" in row.keys() and row["source"] == "slack"
+            if is_slack:
+                os.makedirs(slack_dir, exist_ok=True)
+            export_row(conn, slack_dir if is_slack else links_dir, row, replace=replace)
             ok += 1
         except (OSError, ExportError, ValueError) as e:
             failed += 1
