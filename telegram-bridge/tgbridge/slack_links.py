@@ -70,6 +70,7 @@ class SlackArchive:
                  now=time.time, limit=50):
         self.conn, self.channel, self.cmd, self.run = conn, channel, cmd, runner
         self.now, self.limit = now, limit
+        self.unsent = []  # (ref, text) replies Slack refused, e.g. use_reply in the thread that woke the bot
 
     def _call(self, args):
         try:
@@ -165,6 +166,7 @@ class SlackArchive:
                 self.reply(ref, reply)
             except OrcaUnavailable as e:
                 log.warning("slack reply failed for %s: %s", ref, str(e)[:200])
+                self.unsent.append((ref, reply))
             done.append((ref, reply))
         return done
 
@@ -179,8 +181,9 @@ def main(argv=None):
     ap.add_argument("--orca-cmd", default="orca")
     a = ap.parse_args(argv)
     conn = db.connect(a.db)
+    arc = SlackArchive(conn, a.channel, a.orca_cmd)
     try:
-        done = SlackArchive(conn, a.channel, a.orca_cmd).sync_once()
+        done = arc.sync_once()
     except SlackChannelUnavailable as e:
         print("Slack 채널을 쓸 수 없습니다(없거나 봇이 초대되지 않음): %s" % e, file=sys.stderr)
         return 3
@@ -188,6 +191,9 @@ def main(argv=None):
         print("orca slack 호출 실패: %s" % str(e)[:300], file=sys.stderr)
         return 2
     print("처리한 메시지 %d개" % len(done))
+    for ref, text in arc.unsent:
+        # The thread that woke the bot only takes `orca bot reply`; the caller sends these.
+        print("회신 못 함(직접 보내야 함): %s %s" % (ref, text))
     return 0
 
 

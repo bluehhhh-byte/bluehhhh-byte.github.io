@@ -145,6 +145,22 @@ class SlackThreads(unittest.TestCase):
         self.assertEqual(arc.sync_once(), [])  # second sync: nothing new
 
 
+class SlackReplyRefused(unittest.TestCase):
+    def test_use_reply_error_is_kept_for_caller(self):
+        conn = db.connect(":memory:")
+
+        class Fake(FakeOrcaSlack):
+            def __call__(self, args, timeout=60):
+                if args[1:3] == ["slack", "post"]:
+                    raise OrcaUnavailable("exit 1: use_reply: answer there with orca bot reply")
+                return FakeOrcaSlack.__call__(self, args, timeout)
+
+        arc = SlackArchive(conn, runner=Fake([smsg("1.1", "<https://a.com/x>")]), now=lambda: 5.0)
+        arc.sync_once()
+        self.assertEqual(len(rows(conn)), 1)
+        self.assertEqual(arc.unsent, [(REF % "1.1", "링크 1개 저장")])
+
+
 class SlackToObsidian(unittest.TestCase):
     """A Slack link goes through the same classify -> export path as a Telegram one."""
 
