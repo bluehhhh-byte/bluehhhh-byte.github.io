@@ -12,7 +12,7 @@ import tempfile
 import time
 
 from . import db
-from .links import extract_urls, redact_message, sanitize_url
+from .links import extract_urls, normalize_sns, redact_message, sanitize_url
 from .orca_client import OrcaUnavailable, subprocess_runner
 
 log = logging.getLogger("tgbridge.slack")
@@ -132,18 +132,29 @@ class SlackArchive:
             return None
         text = m.get("text") or ""
         urls = slack_text_urls(text)
-        db.set_state(self.conn, seen_key, "1")
         if not urls:
+            db.set_state(self.conn, seen_key, "1")
             return None
         raw = redact_message(text)
-        cleaned = [sanitize_url(u) for u in urls]
-        for u, (c, removed) in zip(urls, cleaned):
+        cleaned = []
+        for u in urls:
+            c, removed = sanitize_url(u)
             if removed:
-                raw = raw.replace(u, c)
+                raw = raw.replace(u, c)  # keep sensitive query values out of the raw copy too
+            cleaned.append((normalize_sns(c)[0], removed))
         channel_id = str(_field(m, "channel", "channelId") or self.channel)
-        new, dup = db.save_links(self.conn, channel_id, str(ref), _field(m, "user", "userId", "author"),
-                                 raw, cleaned, self.now(), source="slack", dedupe_url=True)
-        db.audit(self.conn, None, None, None, "slack_links_stored:%d dup:%d" % (new, dup))
+        # Save and mark seen together, so a run stopped in between neither loses nor repeats it.
+        self.conn.execute("BEGIN IMMEDIATE")
+        try:
+            new, dup = db.save_links(self.conn, channel_id, str(ref),
+                                     _field(m, "user", "userId", "author"), raw, cleaned, self.now(),
+                                     source="slack", dedupe_url=True)
+            db.set_state(self.conn, seen_key, "1")
+            db.audit(self.conn, None, None, None, "slack_links_stored:%d dup:%d" % (new, dup))
+            self.conn.execute("COMMIT")
+        except BaseException:
+            self.conn.execute("ROLLBACK")
+            raise
         parts = []
         if new:
             parts.append("링크 %d개 저장" % new)

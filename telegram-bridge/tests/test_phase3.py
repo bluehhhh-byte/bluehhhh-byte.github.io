@@ -65,7 +65,7 @@ def batch(c, m, clock=NIGHT, **kw):
 class Validation(unittest.TestCase):
     def test_good(self):
         self.assertEqual(validate_output('{"kind":"영상","tags":["#머신 러닝","AI","ai"]}'),
-                         ("영상", ["머신-러닝", "AI"]))
+                         ("영상", ["머신-러닝", "AI"], ""))
 
     def test_rejects(self):
         bad = ["not json", "[]", '{"kind":"블로그","tags":["a"]}', '{"kind":"기사","tags":[]}',

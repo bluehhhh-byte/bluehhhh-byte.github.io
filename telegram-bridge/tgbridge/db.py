@@ -61,6 +61,7 @@ LINK_COLUMNS = [
     ("exported_at", "REAL"),
     ("note_path", "TEXT"),
     ("source", "TEXT NOT NULL DEFAULT 'telegram'"),  # telegram | slack
+    ("summary", "TEXT"),          # study summary written by the nightly classify step
 ]
 
 

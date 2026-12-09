@@ -24,3 +24,8 @@
 옵시디언 반영: `--db` 를 운영 DB(`C:\Users\psych\.orca\bots\bot\telegram-bridge\bridge.db`, config의 `db_path`)로 주면
 텔레그램 링크와 똑같이 밤 작업(`TelegramBridge-Nightly`, 03:00–05:00 분류 후 내보내기)이 노트를 만든다. Slack 링크(source=slack)는 `vault\Seo\<id>-<제목>.md`, 텔레그램 링크는 그대로 `vault\Links`.
 임시 DB를 쓰면 노트가 생기지 않는다.
+
+SNS 링크: x.com·twitter.com → `https://x.com/...`, threads.net/threads.com → `https://www.threads.com/...`,
+instagram.com → `https://www.instagram.com/...`(틱톡·페이스북도 같은 방식)로 정규화하고 쿼리(공유·추적 값)를 지워서 저장하므로,
+다른 주소로 올린 같은 글도 한 번만 저장된다. 야간 분류가 링크마다 학습용 요약(`summary`)을 만들고, Slack 노트(`vault\Seo`)에는
+요약·원문 링크·원문 텍스트가 들어간다. 인스타그램처럼 로그인 벽 때문에 본문을 못 가져오면 우회하지 않고 URL과 올린 글만으로 요약한다.

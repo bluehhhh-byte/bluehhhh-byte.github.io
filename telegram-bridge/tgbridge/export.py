@@ -80,6 +80,11 @@ def frontmatter_lines(row):
     return out
 
 
+def _fenced(text):
+    fence = "`" * max(3, max((len(m) for m in re.findall(r"`+", text)), default=0) + 1)
+    return [fence + "text", text.replace("<!--", "< !--"), fence]
+
+
 def auto_section(row):
     memo = owner_memo(row["raw_message"])
     lines = [AUTO_START, "# %s" % md_escape(row["title"] or short_title(row)), "",
@@ -88,9 +93,15 @@ def auto_section(row):
              "- 태그: %s" % " ".join("#" + t for t in json.loads(row["tags"] or "[]"))]
     if row["description"]:
         lines.append("- 설명: %s" % md_escape(row["description"][:300]))
-    if memo:
-        fence = "`" * max(3, max((len(m) for m in re.findall(r"`+", memo)), default=0) + 1)
-        lines += ["", "보낸 메모:", "", fence + "text", memo.replace("<!--", "< !--"), fence]
+    keys = row.keys()
+    summary = row["summary"] if "summary" in keys else None
+    if summary:
+        lines += ["", "## 요약", "", md_escape(summary)]
+    if "source" in keys and row["source"] == "slack":
+        # Slack notes: the whole message as posted (links included), for study later.
+        lines += ["", "## 원문 텍스트", ""] + _fenced(row["raw_message"] or "")
+    elif memo:
+        lines += ["", "보낸 메모:", ""] + _fenced(memo)
     lines.append(AUTO_END)
     return "\n".join(lines)
 
