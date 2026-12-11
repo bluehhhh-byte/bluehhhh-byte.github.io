@@ -111,5 +111,5 @@ fs.writeFileSync(path.join(LIB, 'book-stats.js'),
 // 질문 창(tools/ask-worker)이 읽는 작품 목록 — 새 작품을 넣고 이 도구를 돌리면 질문 창도 그 작품을 안다
 fs.writeFileSync(path.join(LIB, 'library.json'), JSON.stringify(BOOKS.map((b) => ({
   id: b.id, title: b.title, subtitle: b.subtitle || '', format: b.format, genre: b.genre, year: b.year,
-  url: b.url, synopsis: b.synopsis, note: b.note || '', browseTags: b.browseTags || [], themes: b.themes || [], tags: b.tags || []
+  url: b.url, bible: b.bible || '', synopsis: b.synopsis, note: b.note || '', browseTags: b.browseTags || [], themes: b.themes || [], tags: b.tags || []
 })), null, 2) + '\n');

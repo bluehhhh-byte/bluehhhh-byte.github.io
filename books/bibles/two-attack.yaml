@@ -1,0 +1,86 @@
+# 작품 설정 바이블 (4계층 메모리 — Layer 2: 확정 팩트 / Canonical Bible)
+# 기준 출처: books/books.js, books/book-stats.js
+# 용도: 집필·퇴고·독립 편집자 리뷰 시 인물/숫자/규칙/장 제목 충돌 방지용 단일 진실 공급원(SSOT)
+# 위치: books/bibles/ - 서재 카드에는 링크하지 않는 내부 문서(레포 전용). 표지·노트와 함께 배포되지만 목록에는 노출되지 않는다.
+
+work:
+  id: two-attack
+  title: "투 어택"
+  subtitle: "두 번째 공을, 처음으로 나에게"
+  format: "단편소설"
+  genre: "멜로"
+  year: "2026.11"
+  adult: true
+  chapters_count: 6
+  stats:
+    read_minutes: 53
+    listen_minutes: 84
+  url: "/two-attack/"
+  storage_key: "two_attack_progress_v1"
+  opening_line: "당신은 이제 여기 없다. 그래서 당신에게 이 이야기를 한다."
+
+chapter_title_rule:
+  source_artist: "단편선 순간들"
+  rule: "여섯 장의 제목은 모두 '단편선 순간들'의 노래 제목에서 가져온다."
+  chapters:
+    - index: 1
+      title: "Alice in Deep"
+    - index: 2
+      title: "폭설 혹은 난시"
+    - index: 3
+      title: "거인"
+    - index: 4
+      title: "새들은 기쁨의 노래로 봄을 맞이한다 환희에 차"
+    - index: 5
+      title: "독립"
+    - index: 6
+      title: "오늘보다 더 기쁜 날은 남은 생에 많지 않을 것이다"
+
+confirmed_characters:
+  - name: "엘리프"
+    role: "주인공"
+    age: 40
+    occupation: "배구 선수 (세터)"
+    career_years: 22
+    contract_context: "한 시즌짜리 '보험'으로 이스탄불 구단에 합류"
+    core_arc: "스물두 해 동안 남에게 공을 올려 주기만 하던 몸과 주도권을 처음으로 자기 것으로 되찾는 과정"
+    notes_ref: "books/bibles/two-attack.notes.md (선택 — 말투·심리 메모 분리 저장 권장)"
+  - name: "낯선 포커 선수"
+    role: "상대역"
+    first_encounter: "사천 명이 처음으로 엘리프의 이름을 부른 밤, 엘리프가 지하 장비실로 손목을 끌고 내려간 상대"
+    status: "원고 본문 기준 이름·세부 정보 추가 기입 필요"
+  - name: "구단주 아들"
+    role: "조연 / 갈등 축"
+    key_event: "내기(bet) 사건의 주체"
+    status: "원고 본문 기준 이름·세부 정보 추가 기입 필요"
+
+confirmed_world_and_rules:
+  locations:
+    - "이스탄불"
+    - "지하 장비실"
+  seasonal_and_visual_motifs:
+    - "라마단 기간의 붉은 카펫"
+    - "관중 사천 명이 처음으로 이름을 부른 밤"
+  in_story_rules:
+    - name: "세 문장 놀이"
+      rule: "세 문장 중 하나는 거짓말인 놀이"
+    - name: "안전어(Safe word)"
+      word: "타임"
+      rule: "멈추고 싶을 때 말하는 한 마디"
+  central_question: "이 몸은 누구의 것인가. 평생 남에게 주던 공을, 처음으로 자기 것으로 넘기기까지."
+
+literary_and_film_references:
+  - "한강 『채식주의자』"
+  - "미카엘 하네케 〈피아니스트〉"
+  - "장정일 『내게 거짓말을 해봐』"
+
+independent_reviewer_rubric:
+  # 플레이북 15장(독립 리뷰어) 적용 기준 — 초안 대화와 분리된 새 컨텍스트에서 검수
+  - id: "FACT_NUMBERS"
+    check: "엘리프 나이(40세), 세터 경력(22년), 관중 수(4,000명), 1시즌 계약 설정이 전 장에서 모순되지 않는가"
+  - id: "RULE_CONSISTENCY"
+    check: "'세 문장 중 하나 거짓말' 놀이와 안전어 '타임'의 발화·작동 규칙이 장면 간 어긋나지 않는가"
+  - id: "CHAPTER_TITLES"
+    check: "6개 장 제목이 모두 '단편선 순간들'의 실제 곡명이며 book-stats.js와 일치하는가"
+  - id: "VOICE_AND_SPOILER"
+    check: "2인칭 화법('당신은 이제 여기 없다...')과 감정 톤이 유지되며, 서재 시놉시스에 결말 스포일러가 새지 않았는가"

@@ -5,6 +5,7 @@
 // firstLine(선택) = 서재에 보일 첫 문장. 없으면 tools/build-pages.mjs가 원고 첫 서술 문장을 뽑는다
 // year = 완성한 날(책 끝 서명 날짜), browseTags = 첫 화면에서 고르는 넓은 주제
 // themes/tags = 작품 안에서 확인할 수 있는 세부 태그
+// bible(선택) = 집필용 설정 바이블 경로(books/ 아래). 서재 화면에는 걸지 않고 library.json에만 실어 둔다
 window.BOOKS = [
   {
     id: 'last-bloodline',
@@ -57,6 +58,7 @@ window.BOOKS = [
     url: '/two-attack/',
     cover: 'covers/two-attack.webp',
     key: 'two_attack_progress_v1',
+    bible: 'bibles/two-attack.yaml',
     browseTags: ['갈등', '자기결정', '성장'],
     themes: ['몸', '자기결정', '거짓말'],
     tags: ['배구', '세터', '이스탄불'],

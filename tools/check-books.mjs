@@ -87,6 +87,21 @@ for (const [i, book] of books.entries()) {
     if ('subtitle' in book && typeof book.subtitle !== 'string') issue(errors, i, 'subtitle은 문자열이어야 합니다.');
     if ('adult' in book && typeof book.adult !== 'boolean') issue(errors, i, 'adult는 boolean이어야 합니다.');
     if ('note' in book && (typeof book.note !== 'string' || !book.note.trim())) issue(errors, i, 'note(작가의 말)는 비어 있지 않은 문자열이어야 합니다.');
+    if ('bible' in book) {
+      const b = book.bible;
+      if (typeof b !== 'string' || !b.startsWith('bibles/') || path.isAbsolute(b) || b.split(/[\\/]/).includes('..')) {
+        issue(errors, i, "bible은 'bibles/' 아래 상대 경로여야 합니다.");
+      } else {
+        const biblePath = path.join(lib, b);
+        if (!fs.existsSync(biblePath) || !fs.statSync(biblePath).isFile()) {
+          issue(errors, i, `설정 바이블 파일이 없습니다: ${b}`);
+        } else {
+          // 바이블이 다른 작품 것이면 잡아낸다 (work: 블록의 id)
+          const workId = (fs.readFileSync(biblePath, 'utf8').match(/^work:\s*\n(?:[ \t]+.*\n)*?[ \t]+id:[ \t]*['"]?([\w-]+)/m) || [])[1];
+          if (workId && workId !== book.id) issue(errors, i, `bible 파일의 work.id='${workId}'가 작품 id='${book.id}'와 다릅니다.`);
+        }
+      }
+    }
     for (const field of ['id', 'key', 'url']) if (field in book) duplicateCheck(field, book[field], i);
 
     // 1. book-stats.js 실제 장 수 일치 검사 (결정론적 게이트)
