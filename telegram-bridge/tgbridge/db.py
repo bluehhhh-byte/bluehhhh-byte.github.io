@@ -35,6 +35,36 @@ CREATE TABLE IF NOT EXISTS pickle_relays (
   path TEXT NOT NULL, letter TEXT NOT NULL, state TEXT NOT NULL DEFAULT 'pending',
   attempts INTEGER NOT NULL DEFAULT 0, last_error TEXT, created_at REAL NOT NULL, sent_at REAL,
   UNIQUE (chat_id, message_id));
+CREATE TABLE IF NOT EXISTS hanai_messages (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  channel_id TEXT NOT NULL,
+  channel_name TEXT NOT NULL DEFAULT '',
+  message_ts TEXT NOT NULL,
+  author TEXT NOT NULL DEFAULT '',
+  text TEXT NOT NULL,
+  date_kst TEXT NOT NULL,
+  urls_json TEXT NOT NULL DEFAULT '[]',
+  summarized_at REAL,
+  UNIQUE (channel_id, message_ts));
+CREATE TABLE IF NOT EXISTS news_messages (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  channel_id TEXT NOT NULL,
+  channel_name TEXT NOT NULL DEFAULT '',
+  message_ts TEXT NOT NULL,
+  ref TEXT NOT NULL DEFAULT '',
+  author TEXT NOT NULL DEFAULT '',
+  text TEXT NOT NULL,
+  urls_json TEXT NOT NULL DEFAULT '[]',
+  posted_at REAL NOT NULL,
+  status TEXT NOT NULL DEFAULT '보기 전',
+  classification_status TEXT NOT NULL DEFAULT 'pending',
+  attempts INTEGER NOT NULL DEFAULT 0,
+  last_error TEXT,
+  kind TEXT, tags TEXT, summary TEXT,
+  classified_at REAL, classified_model TEXT,
+  exported_at REAL, note_path TEXT,
+  received_at REAL NOT NULL,
+  UNIQUE (channel_id, message_ts));
 """
 
 
@@ -114,3 +144,34 @@ def save_links(conn, chat_id, message_id, sender_id, raw_message, cleaned, now,
         else:
             dup += 1
     return new, dup
+
+
+def save_hanai_message(conn, channel_id, channel_name, message_ts, author, text, date_kst, urls_json="[]"):
+    """Store one HanAI Slack channel message idempotently by (channel_id, message_ts)."""
+    cur = conn.execute(
+        "INSERT OR IGNORE INTO hanai_messages"
+        "(channel_id,channel_name,message_ts,author,text,date_kst,urls_json) VALUES(?,?,?,?,?,?,?)",
+        (str(channel_id), str(channel_name or ""), str(message_ts), str(author or ""),
+         text or "", str(date_kst), str(urls_json or "[]")),
+    )
+    if cur.rowcount == 1:
+        return True
+    upd = conn.execute(
+        "UPDATE hanai_messages SET text=?, urls_json=?, channel_name=? "
+        "WHERE channel_id=? AND message_ts=? AND summarized_at IS NULL AND length(?) > length(text)",
+        (text or "", str(urls_json or "[]"), str(channel_name or ""),
+         str(channel_id), str(message_ts), text or ""),
+    )
+    return upd.rowcount == 1
+
+
+def save_news_message(conn, channel_id, channel_name, message_ts, ref, author, text, urls_json,
+                      posted_at, now):
+    """Idempotent by (channel_id, message_ts): the same Slack message is never stored twice.
+    Returns True if newly stored."""
+    cur = conn.execute(
+        "INSERT OR IGNORE INTO news_messages(channel_id,channel_name,message_ts,ref,author,text,"
+        "urls_json,posted_at,received_at) VALUES(?,?,?,?,?,?,?,?,?)",
+        (str(channel_id), str(channel_name or ""), str(message_ts), str(ref or ""), str(author or ""),
+         text, urls_json, float(posted_at), float(now)))
+    return cur.rowcount == 1

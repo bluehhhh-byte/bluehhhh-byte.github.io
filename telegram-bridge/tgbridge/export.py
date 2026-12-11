@@ -20,6 +20,7 @@ log = logging.getLogger("tgbridge.export")
 
 DEFAULT_LINKS_DIR = r"C:\Users\psych\orca\workspaces\2nd Brain\vault\Links"
 SLACK_DIR_NAME = "Seo"  # owner choice: Slack notes go to vault/Seo, Telegram stays in vault/Links
+HANAI_DIR_NAME = "HanAI"  # HanAI Slack workspace notes & daily summaries go to vault/HanAI
 AUTO_START, AUTO_END = "<!-- auto:start -->", "<!-- auto:end -->"
 FM_KEYS = ("link_id", "url", "kind", "status", "tags", "sender", "sent_at", "classified_at",
            "classified_model")
@@ -38,6 +39,14 @@ def check_links_dir(path):
     full = os.path.abspath(path)
     if os.path.basename(full) != "Links" or os.path.basename(os.path.dirname(full)) != "vault":
         raise ExportError("links dir must be ...\\vault\\Links")
+    return full
+
+
+def check_hanai_dir(path):
+    """Refuse anything that is not a folder named HanAI directly under a folder named vault."""
+    full = os.path.abspath(path)
+    if os.path.basename(full) != HANAI_DIR_NAME or os.path.basename(os.path.dirname(full)) != "vault":
+        raise ExportError("hanai dir must be ...\\vault\\HanAI")
     return full
 
 
@@ -97,7 +106,7 @@ def auto_section(row):
     summary = row["summary"] if "summary" in keys else None
     if summary:
         lines += ["", "## 요약", "", md_escape(summary)]
-    if "source" in keys and row["source"] == "slack":
+    if "source" in keys and row["source"] in ("slack", "hanai_slack"):
         # Slack notes: the whole message as posted (links included), for study later.
         lines += ["", "## 원문 텍스트", ""] + _fenced(row["raw_message"] or "")
     elif memo:
@@ -106,7 +115,7 @@ def auto_section(row):
     return "\n".join(lines)
 
 
-def _split_existing(text):
+def _split_existing(text, fm_keys=FM_KEYS):
     """Returns (other_frontmatter_lines, before_auto, after_auto). Raises ExportError if markers are broken."""
     other, body = [], text
     if text.startswith("---\n"):
@@ -118,7 +127,7 @@ def _split_existing(text):
         for ln in fm:
             m = re.match(r"^([A-Za-z0-9_\-]+):", ln)
             if m:
-                keep = m.group(1) not in FM_KEYS
+                keep = m.group(1) not in fm_keys
             if keep:
                 other.append(ln)
     s = body.find(AUTO_START)
@@ -203,19 +212,170 @@ def export_row(conn, links_dir, row, replace=os.replace, now=None):
 def run_export(conn, links_dir=DEFAULT_LINKS_DIR, all_rows=False, replace=os.replace):
     links_dir = check_links_dir(links_dir)
     os.makedirs(links_dir, exist_ok=True)
-    slack_dir = os.path.join(os.path.dirname(links_dir), SLACK_DIR_NAME)
+    vault_root = os.path.dirname(links_dir)
+    slack_dir = os.path.join(vault_root, SLACK_DIR_NAME)
+    hanai_dir = os.path.join(vault_root, HANAI_DIR_NAME)
     where = "classification_status='done'"
     if not all_rows:
         where += " AND (exported_at IS NULL OR exported_at < classified_at)"
     ok, failed = 0, 0
     for row in conn.execute("SELECT * FROM links WHERE %s ORDER BY id" % where).fetchall():
         try:
-            is_slack = "source" in row.keys() and row["source"] == "slack"
-            if is_slack:
-                os.makedirs(slack_dir, exist_ok=True)
-            export_row(conn, slack_dir if is_slack else links_dir, row, replace=replace)
+            source = row["source"] if "source" in row.keys() else "telegram"
+            if source == "hanai_slack":
+                target_dir = hanai_dir
+            elif source == "slack":
+                target_dir = slack_dir
+            else:
+                target_dir = links_dir
+            os.makedirs(target_dir, exist_ok=True)
+            export_row(conn, target_dir, row, replace=replace)
             ok += 1
         except (OSError, ExportError, ValueError) as e:
             failed += 1
             log.error("export link %s failed: %s", row["id"], mask(e))
+    return {"exported": ok, "failed": failed}
+
+
+def export_hanai_daily_note(hanai_dir, date_kst, summary_md, message_count, link_count,
+                            model_name, replace=os.replace, now=None):
+    """Write or update vault\\HanAI\\YYYY-MM-DD-일일요약.md preserving owner notes."""
+    hanai_dir = check_hanai_dir(hanai_dir)
+    os.makedirs(hanai_dir, exist_ok=True)
+    filename = "%s-일일요약.md" % date_kst
+    path = os.path.join(hanai_dir, filename)
+    existing = None
+    if os.path.isfile(path):
+        with open(path, encoding="utf-8", newline="") as f:
+            existing = f.read().replace("\r\n", "\n")
+
+    other, before, after = [], "", "\n" + USER_SECTION
+    if existing is not None:
+        other, before, after = _split_existing(existing)
+
+    ts = _iso(now if now is not None else datetime.now().timestamp())
+    fm = [
+        "---",
+        "date: %s" % _y(date_kst),
+        "kind: %s" % _y("hanai-daily-summary"),
+        "message_count: %d" % int(message_count),
+        "link_count: %d" % int(link_count),
+        "classified_at: %s" % _y(ts),
+        "classified_model: %s" % _y(model_name),
+        *other,
+        "---",
+    ]
+    auto_lines = [
+        AUTO_START,
+        "# HanAI Slack 일일 요약 (%s)" % date_kst,
+        "",
+        "- 기록된 메시지: %d건 | 포함된 링크: %d건 | 요약 모델: `%s`" % (message_count, link_count, model_name),
+        "",
+        (summary_md or "").replace("<!--", "< !--").strip(),
+        AUTO_END,
+    ]
+    text = "\n".join(fm) + "\n" + before + "\n".join(auto_lines) + after
+    if existing != text:
+        atomic_write(path, text, replace=replace)
+    return filename
+
+
+# ---- Slack #뉴스 notes (vault\News) ------------------------------------------------------------
+NEWS_DIR_NAME = "News"
+NEWS_FM_KEYS = ("news_id", "source_url", "slack_ref", "channel", "posted_at", "summary", "kind", "tags",
+                "status", "classified_at", "classified_model")
+
+
+def check_news_dir(path):
+    """Refuse anything that is not a folder named News directly under a folder named vault."""
+    full = os.path.abspath(path)
+    if os.path.basename(full) != NEWS_DIR_NAME or os.path.basename(os.path.dirname(full)) != "vault":
+        raise ExportError("news dir must be .../vault/News")
+    return full
+
+
+def _news_title(row):
+    """First non-empty line of the message, markup stripped, as a short file title."""
+    for ln in (row["text"] or "").splitlines():
+        t = re.sub(r"<(https?://[^>|]*)(?:\|([^>]*))?>",
+                   lambda m: m.group(2) or (urlsplit(m.group(1)).hostname or ""), ln)
+        t = re.sub(r"[*_`~>#]", "", t)
+        t = FILENAME_BAD.sub(" ", t)
+        t = " ".join(t.split()).strip(" .")[:40].strip(" .")
+        if t:
+            return t
+    return "뉴스"
+
+
+def news_frontmatter_lines(row):
+    urls = json.loads(row["urls_json"] or "[]")
+    tags = json.loads(row["tags"] or "[]")
+    vals = {"news_id": row["id"], "source_url": urls[0] if urls else row["ref"], "slack_ref": row["ref"],
+            "channel": row["channel_name"] or row["channel_id"], "posted_at": _iso(row["posted_at"]),
+            "summary": " ".join((row["summary"] or "").split()), "kind": row["kind"],
+            "status": row["status"], "classified_at": _iso(row["classified_at"]),
+            "classified_model": row["classified_model"]}
+    out = []
+    for k in NEWS_FM_KEYS:
+        if k == "tags":
+            out.append("tags: [%s]" % ", ".join(_y(t) for t in tags))
+        else:
+            out.append("%s: %s" % (k, _y(vals[k])))
+    return out
+
+
+def news_auto_section(row):
+    urls = json.loads(row["urls_json"] or "[]")
+    tags = json.loads(row["tags"] or "[]")
+    lines = [AUTO_START, "# %s" % md_escape(_news_title(row)), "",
+             "- 채널: %s" % md_escape(row["channel_name"] or row["channel_id"]),
+             "- 게시: %s" % _iso(row["posted_at"]),
+             "- 분류: %s" % md_escape(row["kind"]),
+             "- 태그: %s" % " ".join("#" + t for t in tags)]
+    if row["summary"]:
+        lines += ["", "## 요약", "", md_escape(row["summary"])]
+    if urls:
+        lines += ["", "## 링크", ""] + ["- <%s>" % u.replace(">", "%3E").replace(" ", "%20") for u in urls]
+    lines += ["", "## 원문 텍스트", ""] + _fenced(row["text"] or "") + [AUTO_END]
+    return "\n".join(lines)
+
+
+def export_news_row(conn, news_dir, row, replace=os.replace, now=None):
+    name = row["note_path"] if row["note_path"] and os.path.isfile(os.path.join(news_dir, row["note_path"])) else None
+    existing = None
+    if name:
+        with open(os.path.join(news_dir, name), encoding="utf-8", newline="") as f:
+            existing = f.read().replace("\r\n", "\n")
+    else:
+        day = datetime.fromtimestamp(row["posted_at"]).strftime("%Y-%m-%d")
+        name = "%s-%d-%s.md" % (day, row["id"], _news_title(row))
+    st = note_status(existing)
+    if st is not None and st != row["status"]:  # owner changed status in Obsidian
+        conn.execute("UPDATE news_messages SET status=? WHERE id=?", (st, row["id"]))
+        row = dict(row)
+        row["status"] = st
+    other, before, after = [], "", "\n" + USER_SECTION
+    if existing is not None:
+        other, before, after = _split_existing(existing, NEWS_FM_KEYS)
+    text = "\n".join(["---"] + news_frontmatter_lines(row) + other + ["---"]) + "\n" + before \
+        + news_auto_section(row) + after
+    if existing != text:
+        atomic_write(os.path.join(news_dir, name), text, replace=replace)
+    conn.execute("UPDATE news_messages SET exported_at=?, note_path=? WHERE id=?",
+                 (now if now is not None else datetime.now().timestamp(), name, row["id"]))
+    return name
+
+
+def run_news_export(conn, news_dir, replace=os.replace):
+    news_dir = check_news_dir(news_dir)
+    os.makedirs(news_dir, exist_ok=True)
+    ok = failed = 0
+    for row in conn.execute("SELECT * FROM news_messages WHERE classification_status='done' AND "
+                            "(exported_at IS NULL OR exported_at < classified_at) ORDER BY id").fetchall():
+        try:
+            export_news_row(conn, news_dir, row, replace=replace)
+            ok += 1
+        except (OSError, ExportError, ValueError) as e:
+            failed += 1
+            log.error("export news %s failed: %s", row["id"], mask(e))
     return {"exported": ok, "failed": failed}
