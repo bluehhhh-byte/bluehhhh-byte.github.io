@@ -9,8 +9,8 @@
 window.BOOKS = [
   {
     id: 'last-bloodline',
-    title: '마지막 혈족',
-    subtitle: 'THE LAST BLOODLINE',
+    title: '콜드 리더',
+    subtitle: 'Cold Reader',
     genre: 'SF 미스터리',
     format: '단편 희곡',
     chapters: 5,
