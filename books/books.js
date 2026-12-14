@@ -8,7 +8,7 @@
 // bible(선택) = 집필용 설정 바이블 경로(books/ 아래). 서재 화면에는 걸지 않고 library.json에만 실어 둔다
 window.BOOKS = [
   {
-    id: 'last-bloodline',
+    id: 'cold-reader',
     title: '콜드 리더',
     subtitle: 'Cold Reader',
     genre: 'SF 미스터리',

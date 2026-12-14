@@ -23,6 +23,7 @@ const required = ['id', 'title', 'genre', 'format', 'chapters', 'audio', 'year',
 const SLUG_ALIASES = {
   naranhi: ['side-by-side'],
   whereabouts: ['whereabouts-of-what-we-loved'],
+  'cold-reader': ['last-bloodline'],
 };
 
 function issue(list, i, message) { list.push(`  ${i + 1}번 작품: ${message}`); }

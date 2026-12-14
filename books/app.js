@@ -122,7 +122,8 @@
 
   // 작품 주소 /#id — 그 작품으로 가서 펼친다
   function openFromHash() {
-    const id = decodeURIComponent(location.hash.slice(1));
+    let id = decodeURIComponent(location.hash.slice(1));
+    if (id === 'last-bloodline') id = 'cold-reader'; // 작품 이름 변경 전 옛 주소
     const b = BOOKS.find((x) => x.id === id);
     if (!b) return;
     filter = null;
