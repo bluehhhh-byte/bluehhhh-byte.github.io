@@ -1,7 +1,7 @@
 // tools/build-pages.mjs가 만든 파일 — 손으로 고치지 말 것
 window.BOOK_STATS = {
   "cold-reader": {
-    "read": 26,
+    "read": 27,
     "listen": null,
     "firstLine": "내 뒤는 자식들에게 주지 않겠다. 내가 만든 것들 가운데서 고르겠다.",
     "chapters": [
